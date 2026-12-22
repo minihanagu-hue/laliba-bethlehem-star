@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="跟著天上的星星，陪小牧羊人一路跑到伯利恆！啦里吧冬季聖誕市集的網頁小遊戲。">
+<meta name="theme-color" content="#0b1128">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="伯利恆之星">
+<meta property="og:title" content="伯利恆之星">
+<meta property="og:description" content="跟著天上的星星，陪小牧羊人一路跑到伯利恆！">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>伯利恆之星</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a quiet children's game set on a holy night
+   IDEA the shepherds' journey to Bethlehem, under the guiding star
+   PICTURE the game canvas itself, framed like a lit window onto the night
+   COLOUR night indigo ground, starlight gold accent, desert sand, lantern warm
+   TYPE Noto Serif TC for the title, Noto Sans TC for everything else
+   LAYOUT title line, the 16:9 stage as large as the screen allows, controls bar, short test notes */
+:root{color-scheme:dark;--bg:#0b1128;--panel:#151d3d;--ink:#f3ecd9;--dim:#b9b3c9;--gold:#ffd56b;--sand:#c9a46a;--line:#2a3463}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-block:16px 32px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;max-width:1280px;margin:0 auto 12px}
+h1{font:700 clamp(24px,3.2vw,34px)/1.1 "Noto Serif TC",serif;letter-spacing:-.01em;margin:0;color:var(--gold)}
+header p{margin:0;color:var(--dim)}
+.stage{position:relative;width:min(100%,calc((100svh - 170px)*16/9));min-width:min(100%,320px);aspect-ratio:16/9;margin:0 auto;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 0 60px rgba(255,213,107,.08);background:#0b1330;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.ov{position:absolute;inset:0;display:flex;align-items:safe center;justify-content:center;background:rgba(8,12,32,.72);overflow:auto;padding:12px}
+.card{max-width:540px;text-align:center;display:grid;gap:clamp(6px,1.4vw,14px);justify-items:center}
+.card h2{font:700 clamp(20px,3.6vw,40px)/1.15 "Noto Serif TC",serif;margin:0;color:var(--gold)}
+.card p{margin:0;font-size:clamp(13px,1.7vw,17px);color:var(--ink)}
+.card .hero{height:clamp(72px,20vw,170px);width:auto;image-rendering:pixelated}
+.card.wide{max-width:900px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,28px);align-items:center}
+.col{display:grid;gap:clamp(6px,1.2vw,12px);justify-items:center}
+@media (max-width:640px){.cols{grid-template-columns:1fr}}
+.gifts{display:flex;gap:clamp(8px,2vw,22px);font-size:clamp(12px,1.4vw,15px);color:var(--gold)}
+.gifts span{display:grid;justify-items:center;gap:2px}
+.gifts i{display:block;width:64px;height:64px;background:url(sprites/gifts.png) no-repeat;image-rendering:pixelated;zoom:.75}
+.card .magi{height:clamp(84px,14vw,156px);width:auto;image-rendering:pixelated}
+.card .badge{width:clamp(48px,9vw,96px);height:auto;image-rendering:pixelated}
+.tview{position:fixed;inset:0;z-index:50;overflow:auto;background:radial-gradient(circle at 50% 20%,#2a3470,#0b1128 70%);display:grid;justify-items:center;align-content:safe center;gap:14px;padding:20px 16px}
+.tview[hidden]{display:none}
+.tk-reset{border-color:#c0392b!important;color:#ffb4a8!important}
+.tk-code{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ticket{position:relative;width:min(100%,420px);background:#fff6dc;color:#3a2410;border-radius:18px;padding:22px 20px 20px;text-align:center;display:grid;gap:8px;justify-items:center;
+  box-shadow:0 0 0 4px #ffd56b,0 0 0 7px #8a5a2a,0 14px 32px rgba(0,0,0,.45);background-image:radial-gradient(circle at 0 62%,#0b1128 0 14px,transparent 15px),radial-gradient(circle at 100% 62%,#0b1128 0 14px,transparent 15px)}
+.ticket p{margin:0}
+.tk-event{font-weight:700;color:#8a3a1c;font-size:15px;letter-spacing:.06em}
+.tk-star{width:84px;height:84px;image-rendering:pixelated}
+.ticket h2{font:700 34px/1.1 "Noto Serif TC",serif;margin:0;color:#b06a00}
+.tk-msg{font-size:16px}
+.tk-code{font:700 28px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;border-top:2px dashed #c9a46a;border-bottom:2px dashed #c9a46a;padding:8px 0;width:100%;color:#3a2410}
+.tk-meta{font-size:14px;color:#6b5236}
+.tk-stars{font-size:18px;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:baseline}.tk-stars b{font-size:26px;color:#b06a00}.tk-stars span{font-size:15px;color:#6b5236}.tk-stars span b{font:700 20px Menlo,Consolas,monospace;color:#3a2410;letter-spacing:.08em}
+.tk-rank{max-width:420px;margin:0;text-align:center;color:var(--gold);font-weight:700;font-size:15px;line-height:1.5}
+.tk-how{font-size:16px;font-weight:700;background:#ffe9a8;border-radius:10px;padding:10px 12px;line-height:1.5}
+.tk-how b{color:#b03a1c;font-size:20px}
+.tk-stamp{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);white-space:nowrap;font:700 46px/1 "Noto Serif TC",serif;color:#c0392b;border:5px solid #c0392b;border-radius:12px;padding:6px 16px;opacity:.85;background:rgba(255,246,220,.6)}
+.tk-staff{background:none;border:1px dashed #55608f;color:#b9b3c9;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.tk-staff.hold{background:#55608f;color:#fff}
+.tk-ready{font-size:clamp(15px,2vw,19px)!important;color:var(--gold)!important;font-weight:700}
+.tk-need{color:var(--gold)!important;font-weight:700}
+.card .verse{color:var(--dim);font-size:clamp(13px,1.5vw,15px)}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-items:center}
+.pick{color:var(--dim);font-size:14px}
+.skip{position:absolute;right:12px;top:12px;font:700 14px "Noto Sans TC",sans-serif;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,213,107,.6);background:rgba(8,12,32,.6);color:var(--gold);cursor:pointer}
+.skip:hover{background:rgba(8,12,32,.85)}
+.skip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sum{border-collapse:collapse;font-size:clamp(13px,1.6vw,15px)}
+.sum th,.sum td{padding:3px 12px;border-bottom:1px solid var(--line);text-align:left}
+.sum img{image-rendering:pixelated;vertical-align:middle}
+.pick .btn{min-height:36px;padding:4px 14px;font-size:14px}
+.big{font:700 clamp(15px,2vw,19px) "Noto Sans TC",sans-serif;padding:10px 28px;min-height:44px;border-radius:999px;border:0;background:var(--gold);color:#2a1c05;cursor:pointer}
+.big:hover{background:#ffe08f}
+.big:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bar{max-width:1280px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--sand)}
+.btn[aria-pressed=true]{background:#3a3418;border-color:var(--gold);color:var(--gold)}
+.keys{color:var(--dim);font-size:14px;margin-left:auto}
+.notes{max-width:1280px;margin:24px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.notes section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.notes h3{margin:0 0 6px;font-size:17px;color:var(--gold)}
+.notes ul{margin:0;padding-left:1.2em;color:var(--ink)}
+.notes li{margin:3px 0}
+body:not(.dev-on) .dev{display:none!important}
+.notes code{color:var(--sand);white-space:nowrap}
+.rotate{display:none;max-width:1280px;margin:8px auto 0;color:var(--gold);font-size:14px}
+@media(max-width:600px){.keys{margin-left:0;width:100%}}
+@media(orientation:portrait) and (max-width:700px){.rotate{display:block}}
+/* 觸控虛擬按鍵：半透明圓鈕，放在左下（滑行）和右下（跳） */
+.vk{display:none;position:absolute;bottom:3%;width:clamp(72px,14.5%,136px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.42);background:rgba(11,17,40,.26);color:rgba(255,255,255,.66);font-size:clamp(30px,5.4vmin,50px);line-height:1;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer;z-index:3;transition:transform .08s ease-out,background-color .15s,border-color .15s,color .15s,box-shadow .2s}
+.vk::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(255,213,107,.85);opacity:0;pointer-events:none}
+.vk-down{left:2%}.vk-up{right:2%}
+.vk.on{transform:translateY(3px) scale(.9);background:rgba(255,213,107,.2);border-color:rgba(255,213,107,.75);color:rgba(255,244,210,.95);box-shadow:inset 0 4px 10px rgba(0,0,0,.35),0 0 0 6px rgba(255,213,107,.14),0 0 26px 8px rgba(255,213,107,.32)}
+.vk.on::after{animation:vkring .45s ease-out}
+@keyframes vkring{from{transform:scale(.92);opacity:.9}to{transform:scale(1.55);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vk,.vk.on::after{transition:none;animation:none}}
+@media (pointer:coarse){.stage.playing .vk{display:grid}}
+
+/* ---- 手機版：遊戲畫面撐滿螢幕 ---- */
+.hudbtn{display:none;position:absolute;right:1.6%;top:2.4%;width:clamp(34px,5.6%,56px);aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);background:rgba(11,17,40,.25);color:rgba(255,255,255,.55);font:700 clamp(11px,1.6vw,16px)/1 system-ui,sans-serif;letter-spacing:-1px;place-items:center;z-index:4;touch-action:none;-webkit-tap-highlight-color:transparent}
+body.phone .stage.playing .hudbtn{display:grid}
+.howto{color:var(--gold)!important;font-weight:700}
+body.phone{padding:0;overflow:hidden;height:100dvh;background:#000}
+body.phone>header,body.phone>.bar,body.phone>.notes,body.phone>.rotate{display:none!important}
+body.phone .stage{position:fixed;left:50%;top:50%;margin:0;min-width:0;border-radius:0;box-shadow:none;width:min(100vw,calc(100dvh*16/9));transform:translate(-50%,-50%)}
+@media (orientation:portrait){body.phone .stage{width:min(100dvh,calc(100vw*16/9));transform:translate(-50%,-50%) rotate(90deg)}}
+body.phone .card{gap:6px}
+body.phone .card p{font-size:clamp(11px,2.2vmin,15px)}
+body.phone .card h2{font-size:clamp(18px,6vmin,32px)}
+body.phone .card .hero{display:block;height:clamp(48px,20vmin,110px)}
+body.phone .card .verse{display:none}
+body.phone .btn,body.phone .big{min-height:34px;padding:4px 12px;font-size:clamp(12px,3.2vmin,16px)}
+/* 開始畫面的按鈕：開始＝金色大按鈕、選關＝數字方塊、設定＝有開關的圓角鈕、票券＝票券造型 */
+.start{font:900 clamp(22px,3.4vw,34px)/1 "Noto Sans TC",sans-serif;letter-spacing:.12em;display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-width:clamp(200px,30vw,300px);min-height:clamp(58px,7vw,76px);padding:8px 36px;border:0;border-radius:999px;background:linear-gradient(#ffe48f,#ffc94a);color:#2a1c05;box-shadow:0 6px 0 #a8691a,0 12px 22px rgba(0,0,0,.4);cursor:pointer;transition:transform .08s,box-shadow .08s;margin-bottom:6px}
+.start::before{content:"";border-left:.72em solid;border-top:.46em solid transparent;border-bottom:.46em solid transparent}
+.start:hover{background:linear-gradient(#ffecaa,#ffd263)}
+.start:active{transform:translateY(5px);box-shadow:0 1px 0 #a8691a,0 4px 10px rgba(0,0,0,.4)}
+.lv{font:700 13px/1.15 "Noto Sans TC",sans-serif;display:grid;justify-items:center;align-content:center;gap:2px;min-width:72px;min-height:56px;padding:5px 10px;border-radius:12px;border:2px solid #55608f;background:#1b2550;color:#d9d5ea;cursor:pointer}
+.lv b{font:700 22px/1 "Noto Serif TC",serif;color:#fff}
+.lv:hover{border-color:var(--sand)}
+.lv[aria-pressed=true]{border-color:var(--gold);background:#4a3d14;color:var(--gold);box-shadow:0 0 0 2px rgba(255,213,107,.25)}
+.lv[aria-pressed=true] b{color:var(--gold)}
+.set{font:500 14px/1 "Noto Sans TC",sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:4px 10px 4px 12px;border-radius:999px;border:1px solid #3f7f86;background:rgba(18,58,66,.92);color:#d4f1ee;cursor:pointer}
+.set svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.set i{width:30px;height:18px;border-radius:9px;background:#0a2429;border:1px solid #6d9a9e;position:relative;flex:none}
+.set i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#8fb0b3}
+.set[aria-pressed=true] i{background:#5fd0b0;border-color:#5fd0b0}.set[aria-pressed=true] i::after{left:14px;background:#083029}
+.set[aria-pressed=false]{color:#a9c4c5}
+.tkbtn{font:700 15px/1 "Noto Sans TC",sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 24px;border:0;color:#8a2c14;cursor:pointer;background:radial-gradient(circle at 0 50%,transparent 8px,#fff1c9 8.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 8px,#fff1c9 8.5px) right/51% 100% no-repeat;filter:drop-shadow(0 3px 0 #b5793a)}
+.tkbtn svg{width:20px;height:20px;fill:#e09a1f}
+.start:focus-visible,.lv:focus-visible,.set:focus-visible,.tkbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.start{transition:none}}
+body.phone .card.title{max-width:660px;gap:8px}
+body.phone .card.title .top{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left;max-width:520px}
+body.phone .card.title .hero{grid-row:1/3;height:clamp(64px,21vmin,92px)}
+body.phone .card.title h2{align-self:end}body.phone .card.title .top p{align-self:start}
+body.phone .start{min-height:60px;min-width:230px;font-size:27px}
+body.phone .lv{min-height:48px;min-width:68px}
+.card.title .top{display:grid;justify-items:center;gap:inherit}
+/* 比較矮的手機：排緊一點，全部按鈕不用捲動就看得到 */
+body.phone .ov{container-type:size;padding:8px 12px}
+@container (max-height:372px){
+  body.phone .card.title{gap:5px}body.phone .card.title .hero{height:58px}
+  body.phone .start{min-height:52px;font-size:25px;padding:4px 32px}body.phone .lv{min-height:44px;padding:3px 10px}body.phone .lv b{font-size:20px}
+  body.phone .card.title .set{min-height:36px}body.phone .tkbtn{min-height:38px}
+}
+/* 手機橫拿：遊戲畫面撐滿整個螢幕高度，標題列收起來，按鈕和說明往下捲才看得到 */
+@media (orientation:landscape) and (max-height:540px){
+  body{padding-top:0}
+  header{display:none}
+  .stage{width:min(100%,calc(100svh*16/9));border-radius:0;box-shadow:none}
+  .card .hero{height:clamp(56px,22svh,120px)}
+}
+
+/* 手機直拿：畫面很矮，開始畫面拿掉大頭像和經文，讓「開始」按鈕不用捲動就看得到 */
+@media(orientation:portrait) and (max-width:700px){.card>.hero,.card:has(>.hero)>.verse{display:none}.card{gap:6px}.card p{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>伯利恆之星</h1>
+  <p id="sub">第 1 關「曠野」</p>
+</header>
+
+<div class="stage" id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="遊戲畫面"></canvas>
+  <div class="ov" id="ov"></div>
+  <button class="skip" id="bSkip" type="button" hidden>跳過開場 ›</button>
+  <!-- 觸控用的虛擬按鍵：只在手機、平板遊玩中出現 -->
+  <button class="hudbtn" id="bPause2" type="button" aria-label="暫停">❚❚</button>
+  <button class="vk vk-down" id="vkDown" type="button" aria-label="滑行（按住）">▼</button>
+  <button class="vk vk-up" id="vkUp" type="button" aria-label="跳">▲</button>
+</div>
+
+<!-- 星星票券：四關都完成後領取；整頁顯示，手機上也夠大，方便工作人員看 -->
+<div class="tview" id="tview" hidden role="dialog" aria-modal="true" aria-labelledby="tkTitle">
+  <div class="ticket">
+    <p class="tk-event" id="tkEvent"></p>
+    <img class="tk-star" src="sprites/badge.png" alt="" width="96" height="96">
+    <h2 id="tkTitle">星星票券</h2>
+    <p class="tk-msg">恭喜牧羊人完成《伯利恆之星》全部 4 關！</p>
+    <p class="tk-code" id="tkCode"></p>
+    <p class="tk-stars" id="tkStars"></p>
+    <p class="tk-meta" id="tkMeta"></p>
+    <p class="tk-how" id="tkHow"></p>
+    <p class="tk-stamp" id="tkStamp" hidden>已兌換</p>
+  </div>
+  <p class="tk-rank" id="tkRank"></p>
+  <div class="row">
+    <button class="big" type="button" id="tkSave" hidden>儲存票券圖片</button>
+    <button class="btn" type="button" id="tkClose">回到遊戲</button>
+    <button class="btn tk-reset" type="button" id="tkReset" hidden>清除這支手機的票券和過關紀錄（測試用）</button>
+  </div>
+  <button class="tk-staff" type="button" id="tkStaff">工作人員核銷：長按 2 秒</button>
+</div>
+
+<p class="rotate">把手機橫過來，畫面會更大、更好玩。</p>
+
+<div class="bar">
+  <button class="btn" id="bPause" type="button">暫停</button>
+  <button class="btn" id="bEasy" type="button" aria-pressed="false">輕鬆模式</button>
+  <button class="btn dev" id="bBox" type="button" aria-pressed="false">顯示碰撞框</button>
+  <button class="btn" id="bRestart" type="button">這關重來</button>
+  <button class="btn" id="bMusic" type="button" aria-pressed="false">音樂：開</button>
+  <button class="btn" id="bMute" type="button" aria-pressed="false">音效：開</button>
+  <span class="keys">跳：空白鍵／↑（按久跳高，空中再按一次二段跳）· 滑行：按住 ↓ · 觸控：按 ▲ 跳、按住 ▼ 滑行 · P 暫停<span class="dev"> · H 碰撞框</span></span>
+</div>
+
+<div class="notes">
+  <section>
+    <h3>怎麼玩</h3>
+    <ul>
+      <li>小牧羊人會自己往前跑，你負責<b>跳</b>和<b>滑行</b>，跟著天上的星星前往伯利恆</li>
+      <li>跳：空白鍵或 ↑，按久跳得高，空中再按一次可以二段跳；滑行：按住 ↓</li>
+      <li>手機、平板：按右下角 <b>▲</b> 跳、按住左下角 <b>▼</b> 滑行；手機橫著拿，畫面會放到最大</li>
+      <li>撿到麵包可以補 1 顆心；水袋、小油燈、牧羊杖、繩索、翅膀都會幫你一把</li>
+      <li>覺得太難？按「輕鬆模式」，跑得慢一點</li>
+    </ul>
+  </section>
+  <section>
+    <h3>🎟 星星票券</h3>
+    <ul>
+      <li>完成全部 4 關，就能領取<b>星星票券</b></li>
+      <li>請截圖，或直接出示票券畫面，到 <b>D 區</b>向工作人員兌換小禮物 🎁（每人限換一次）</li>
+      <li>領過的票券可以在開始畫面按「查看我的星星票券」再打開</li>
+    </ul>
+  </section>
+</div>
+
+<div class="notes dev">
+  <section>
+    <h3>這版可以測試</h3>
+    <ul>
+      <li>開始畫面下方可以選關；每關過關後可以直接前往下一關</li>
+      <li><b>開場動畫</b>：第一次按第 1 關「開始」會先播放天使報佳音（2:8–14），點畫面到下一段、Esc 或右上角按鈕跳過；第 1 關開始畫面也可以重看</li>
+      <li><b>第 4 關「馬槽」</b>：較短的收尾關，最後一段沒有障礙、腳步放慢，抵達馬棚後出現結尾經文（2:11、2:20）和各關星星統計</li>
+      <li><b>第 3 關「城鎮」</b>：彈跳草堆（踩上去彈上屋頂）、屋頂星星路線、滾過來的木桶、低掛的布篷（滑行）、水罐、木箱、經過「客店」</li>
+      <li>第 2 關新玩法：上下坡、石牆（要按久跳高）、滾石（從坡上滾下來）、5 格大坑（要二段跳）</li>
+      <li>第 2 關的教學暫停：第一道石牆前、第一個大坑的半空中</li>
+      <li>角色 96px；奔跑速度：一般 300 px/秒，輕鬆 240 px/秒</li>
+      <li>跳躍：最高約 3.8 格，按久跳高、放開跳低；二段跳合計約 6.5 格</li>
+      <li>道具：麵包回 1 顆心｜水袋 8 秒保護｜小油燈 10 秒吸星星｜牧羊杖 10 秒跳更高｜繩索掉坑救一次｜翅膀 12 秒可滑翔（空中按住跳躍；第 2、3 關各一個）</li>
+      <li>收集 80% 星星可得星星徽章；碰撞框按 H 可看到</li>
+    </ul>
+  </section>
+  <section>
+    <h3>暫代內容</h3>
+    <ul>
+      <li>跳躍、落下仍暫用跑步的其中一幀，等跳躍動畫完成後替換</li>
+      <li>場景、障礙、房子、伯利恆遠景、路牌、馬棚都是程式畫的暫代圖</li>
+      <li>樹枝當作「要滑行通過」的障礙、道具效果都是暫定，試玩後可再調整</li>
+      <li>音效是程式即時合成的暫代音（可按「音效」按鈕關閉）；尚無背景音樂</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+{
+// 開發者介面（碰撞框、測試說明）只在網址加上 ?dev 時顯示
+const DEV = /[?&#]dev\b/.test(location.search + location.hash);
+if (DEV) document.body.classList.add('dev-on');
+// 手機：遊戲畫面撐滿整個螢幕，文字說明收起來；直拿時把畫面轉成橫的
+const PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600;
+if (PHONE) document.body.classList.add('phone');
+const rotated = () => PHONE && matchMedia('(orientation:portrait)').matches;
+const FS_OK = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+const W = 1280, H = 720, T = 48, GY = 624;           // 畫面、Tile、地面高度（地形高度 0 時）
+const RUN = { frames: 8, cell: 96, base: 94, fps: 10 }; // 來自 assets/sprites/run.json
+const SLIDE = { frames: 3, cell: 96, base: 94, fps: 8 }; // assets/sprites/slide.json：0＝蹲下，1–2＝趴滑循環
+const HB = { w: 40, h: 76 };                           // 碰撞框（站立／奔跑）
+const HB_SLIDE = { w: 44, h: 36 };                     // 碰撞框（滑行）
+const GLIDE_V = 150;   // 滑翔時最大下降速度
+const G = 2600, JV = 980, JV2 = 860;                   // 重力、起跳速度、二段跳速度
+const PX = 320;                                        // 角色固定在畫面的 x
+const BOULDER_V = 140;                                 // 滾石速度（px/秒，往左滾）
+const MODES = {
+  normal: { speed: 300, inv: 1.5, pitHurt: true },
+  easy:   { speed: 240, inv: 2.5, pitHurt: false },
+};
+
+// ---- 關卡（單位：格）----
+// terrain：[格, 高度格] 的折線，中間自動做成斜坡；pits：[起點, 寬]；plats：[起點, 寬, 離地高]
+const LEVELS = [
+  { n: 1, name: '曠野', theme: 'wild', next: '山坡',
+    intro: '夜裡，牧羊人在野地看守羊群。跟著天上的星星往前跑吧！',
+    verse: '在伯利恆之野地裡有牧羊的人，夜間按著更次看守羊群。（路加福音 2:8）',
+    goal: 392, len: 404, checkpoints: [135, 265], terrain: [[0, 0]],
+    pits: [[40,2],[70,3],[112,2],[145,2],[153,3],[190,8],[236,3],[293,3],[316,2],[335,10],[376,3]],
+    rocks: [22,32,52,88,104,218,226,251,303,355,369],
+    thorns: [96], walls: [], boulders: [],
+    logs: [175,324], vines: [210], piles: [310],   // 新障礙：倒下的木頭（長，要早點跳）、矮荊棘（長）、荊棘枝堆
+    plats: [[58,6,3],[192,4,2],[275,4,2],[282,4,4],[337,3,2],[341,3,3]],
+    bread: [[80,1],[248,2],[350,1]],
+    sheep: [2,9,14,141,268,272,383,386],
+    branches: [124, 259],                 // 低樹枝：要滑行通過（暫定用途）
+    items: [['rope',27,1],['lamp',140,1],['water',200,1],['staff',270,1]],
+    arcs: { rocks: [22,52,104,175.5,210.5,226,303,324.5,355], walls: [], big: [] },
+    hints: [[168, '前面有倒下的木頭，比較長，早一點跳！'], [204, '地上有一長排矮荊棘，跳過去！']],
+    teach: [
+      { key: 'jump', on: 'ground', at: 22, gap: 60, text: '按空白鍵或 ↑（手機：按 ▲）跳過石頭！' },
+      { key: 'slide', on: 'ground', at: 124, gap: 20, need: 'slide', text: '按住 ↓（手機：按住 ▼）滑過樹枝！' },
+    ] },
+  { n: 2, name: '山坡', theme: 'hill', next: '城鎮',
+    intro: '天使回到天上了。牧羊人說：「我們快去伯利恆看看！」爬上山坡，跟著星星跑吧！',
+    verse: '眾天使離開他們，升天去了。牧羊的人彼此說：「我們往伯利恆去，看看所成的事，就是主所指示我們的。」（路加福音 2:15）',
+    goal: 450, len: 462, checkpoints: [150, 300],
+    terrain: [[0,0],[34,0],[46,1],[74,1],[86,2],[160,2],[172,1],[210,1],[224,2],[250,2],[264,3],[310,3],[322,4],[350,4],[358,3],[375,3],[387,4],[470,4]],
+    pits: [[104,3],[136,5],[286,2],[362,5],[414,3]],
+    rocks: [16,26,52,186,296,436],
+    thorns: [30],
+    logs: [176], vines: [228], piles: [442],
+    walls: [62,202,268,306,326,400,408],      // 石牆：高 88px，要按久跳高
+    boulders: [128,248,348,432],              // 滾石起點：牧羊人接近時開始往左滾
+    plats: [[178,4,4],[338,3,4]],             // 高平台：要二段跳才上得去
+    bread: [[146,1],[262,1],[370,1]],
+    sheep: [],
+    branches: [92,192,276,392],
+    items: [['rope',112,1],['lamp',156,1],['water',214,1],['staff',254,1],['wing',340,4]],
+    arcs: { rocks: [16,52,176.5,186,228.5,296,436], walls: [62,202,268,306,326,400,408], big: [136,362] },
+    teach: [
+      { key: 'wall', on: 'ground', at: 62, gap: 60, text: '石牆比較高！按住跳鍵，跳高一點！' },
+      { key: 'jump2', on: 'air', at: 136, text: '大坑！在空中再按一次，二段跳！' },
+    ] },
+  { n: 3, name: '城鎮', theme: 'town', next: '馬槽',
+    intro: '牧羊人進了伯利恆城。天使說過，嬰孩包著布，臥在馬槽裡。穿過熱鬧的街道，找找看吧！',
+    verse: '你們要看見一個嬰孩，包著布，臥在馬槽裡，那就是記號了。（路加福音 2:12）',
+    goal: 470, len: 482, checkpoints: [160, 320], terrain: [[0, 0]],
+    cpText: ['客店已經住滿了，嬰孩不在這裡。繼續找！', '快到了！跟著星星往前跑！'],
+    pits: [[54,2],[136,3],[236,3],[262,2],[308,3],[398,3],[452,3]],     // 水溝
+    rocks: [18,30,64,112,178,206,272,392,462],                          // 水罐（和石頭一樣）
+    thorns: [],
+    walls: [44,100,226,300,362,410],                                    // 木箱堆（和石牆一樣）
+    boulders: [128,252,380,430],                                        // 滾過來的木桶（和滾石一樣）
+    plats: [[39,8,4],[175,6,4],[183,5,5],[190,6,4],[333,5,4],[340,5,5],[347,5,6]],   // 屋頂：選擇性路線
+    pads: [[36,2],[172,2],[330,2]],                                     // 彈跳草堆：踩上去會彈上屋頂
+    bread: [[92,1],[185,6],[290,1],[415,1]],
+    sheep: [],
+    branches: [82,146,214,284,440],                                     // 低掛的布篷：要滑行通過
+    items: [['rope',70,1],['lamp',177,5],['water',220,1],['staff',324,1],['wing',388,1]],
+    arcs: { rocks: [18,64,206,272,392,462], walls: [100,226,300,362,410], big: [] },   // 44 在屋頂下面，不放星星
+    platStarStep: 2,                                                    // 屋頂上的星星隔一格放一顆
+    hints: [[24, '前面的草堆踩上去會彈很高，可以跳上屋頂！']],
+    decor: [['inn', 152]],
+    rollText: '木桶滾過來了！跳過去！',
+    hurtText: { rock: '撞到水罐了！', wall: '撞到木箱了！按久一點跳高', branch: '撞到布篷了！要滑過去', boulder: '被木桶撞到了！' },
+    teach: [] },
+  { n: 4, name: '馬槽', theme: 'manger', next: null,
+    intro: '找到了！城邊的馬棚透出燈光。牧羊人急忙跑過去……',
+    verse: '他們急忙去了，就尋見馬利亞和約瑟，又有那嬰孩臥在馬槽裡。（路加福音 2:16）',
+    goal: 262, len: 300, checkpoints: [130], terrain: [[0,1],[40,1],[52,0]],   // 從城邊往下走到山谷裡的馬棚
+    pits: [[30,2],[88,3],[150,2]],
+    rocks: [18,64,176,200],
+    thorns: [], walls: [136], logs: [112], boulders: [],
+    plats: [[100,5,3]], pads: [[96,2]],
+    bread: [[50,1],[140,1]],
+    sheep: [8,12,226,232,240,247],
+    branches: [72,160],
+    items: [['lamp',120,1]],
+    arcs: { rocks: [18,64,112,176,200], walls: [136], big: [] },
+    trail: [216, 258, 3],                       // 最後一段路上的星星：216～258 格，每 3 格一顆
+    calmFrom: 214,                              // 從這裡開始放慢腳步，沒有障礙
+    hints: [[214, '嬰孩就在前面……慢慢走過去。']],
+    teach: [] },
+];
+// ---- 開場動畫：天使報佳音（路加福音 2:8–14，和合本）----
+const INTRO = [
+  { d: 5, text: '在伯利恆之野地裡有牧羊的人，夜間按著更次看守羊群。', ref: '路加福音 2:8' },
+  { d: 6, text: '有主的使者站在他們旁邊，主的榮光四面照著他們，牧羊的人就甚懼怕。', ref: '路加福音 2:9' },
+  { d: 9, text: '那天使對他們說：「不要懼怕！我報給你們大喜的信息，是關乎萬民的；因今天在大衛的城裡，為你們生了救主，就是主基督。', ref: '路加福音 2:10–11' },
+  { d: 7, text: '你們要看見一個嬰孩，包著布，臥在馬槽裡，那就是記號了。」', ref: '路加福音 2:12' },
+  { d: 9, text: '忽然，有一大隊天兵同那天使讚美神說：「在至高之處榮耀歸與神！在地上平安歸與他所喜悅的人！」', ref: '路加福音 2:13–14' },
+  { d: 4, text: '天使回到天上了。牧羊人說：「我們去看看吧！」跟著星星出發！', ref: '' },
+];
+const INTRO_START = INTRO.reduce((a, sc) => (a.push(a[a.length - 1] + sc.d), a), [0]);   // 每段的開始時間
+const HOST = Array.from({ length: 14 }, (_, i) => ({ x: 60 + (i * 89) % 1140 + (i % 3) * 20, y: 200 + ((i * 53) % 190), s: .38 + (i % 4) * .06, ph: i * 1.7 }));
+const PAD_V = 1250;                                    // 彈跳草堆的起跳速度（約 6 格高）
+// 道具效果（暫定，可調整）：秒數
+const FX = { water: 8, lamp: 10, staff: 10, wing: 12 };
+const FX_TEXT = { water: '水袋：8 秒內不怕障礙！', lamp: '小油燈：星星會飛過來！', staff: '牧羊杖：跳得更高！', rope: '拿到繩索：掉坑時會拉你過去一次', wing: '翅膀：在空中按住跳躍，可以慢慢滑翔！' };
+const ARC_LOW = [[-1.1,3.5],[0,4.2],[1.1,3.5]], ARC_HIGH = [[-1.1,4.2],[0,5],[1.1,4.2]], ARC_BIG = [[-2,4],[-1,5],[0,5.5],[1,5],[2,4]];
+
+let LV, stars, items, breads, pitAt, obstacles, plats, pads = [], boulders = [];
+function terrH(tx) {                                   // 某一格位置的地形高度（格）
+  const k = LV.terrain;
+  if (tx <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++) if (tx < k[i][0]) { const [a, ha] = k[i - 1], [b, hb] = k[i]; return ha + (hb - ha) * (tx - a) / (b - a); }
+  return k[k.length - 1][1];
+}
+const gyAt = x => GY - Math.round(terrH(x / T) * T);   // 世界座標 x 的地面 y
+function buildLevel(n) {
+  LV = LEVELS[n - 1];
+  const gt = tx => gyAt(tx * T);
+  pitAt = new Uint8Array(LV.len + 40);
+  for (const [s, l] of LV.pits) for (let i = s; i < s + l; i++) pitAt[i] = 1;
+  stars = [];
+  const arc = (c, pat) => { const g = gt(c); for (const [dx, h] of pat) stars.push({ x: (c + dx) * T, y: g - h * T }); };
+  for (const [s, l] of LV.pits) if (l <= 3) arc(s + l / 2, ARC_LOW);
+  for (const r of LV.arcs.rocks) arc(r + .5, ARC_LOW);
+  for (const w of LV.arcs.walls) arc(w + .5, ARC_HIGH);
+  for (const s of LV.arcs.big) arc(s + LV.pits.find(q => q[0] === s)[1] / 2, ARC_BIG);
+  if (LV.trail) { const [a, b, st] = LV.trail; for (let x = a; x <= b; x += st) stars.push({ x: (x + .5) * T, y: gt(x + .5) - 1.1 * T }); }
+  plats = LV.plats.map(([x, w, h]) => ({ x: x * T, w: w * T, y: gt(x) - h * T }));
+  for (const pl of plats) for (let i = 0; i < pl.w / T; i += LV.platStarStep || 1) stars.push({ x: pl.x + (i + .5) * T, y: pl.y - T });
+  for (const b of LV.branches) for (let i = 0; i < 3; i++) stars.push({ x: (b + 1 + i) * T, y: gt(b + 2) - .5 * T });   // 樹枝下：滑行才吃得到
+  pads = (LV.pads || []).map(([x, w]) => ({ x: x * T, w: w * T, t: -9 }));
+  stars.forEach((s, i) => { s.id = i; s.got = false; s.x0 = s.x; s.y0 = s.y; });
+  items = LV.items.map(([kind, x, h], i) => ({ kind, x: (x + .5) * T, y: gt(x + .5) - h * T, id: i, got: false }));
+  breads = LV.bread.map(([x, h], i) => ({ x: (x + .5) * T, y: gt(x + .5) - h * T, id: i, got: false }));
+  // 每個障礙都有上下範圍 y0~y1；樹枝懸空，下緣離地 46px：站著（76）會撞到，滑行（36）剛好過
+  obstacles = [
+    ...LV.rocks.map(x => { const g = gt(x + .5); return { kind: 'rock', x: x * T + 4, w: 40, y0: g - 40, y1: g }; }),
+    ...LV.thorns.map(x => { const g = gt(x + .5); return { kind: 'thorn', x: x * T + 2, w: 44, y0: g - 34, y1: g }; }),
+    // 新障礙的碰撞框只取圖的中間一段（木頭 100px 圖只算 50px），提早或太晚起跳也比較不會碰到
+    ...(LV.logs || []).map(x => { const g = gt(x + 1); return { kind: 'log', x: x * T + 23, w: 50, y0: g - 24, y1: g }; }),
+    ...(LV.vines || []).map(x => { const g = gt(x + 1); return { kind: 'vine', x: x * T + 21, w: 54, y0: g - 16, y1: g }; }),
+    ...(LV.piles || []).map(x => { const g = gt(x + .5); return { kind: 'pile', x: x * T + 2, w: 44, y0: g - 28, y1: g }; }),
+    ...LV.walls.map(x => { const g = gt(x + .5); return { kind: 'wall', x: x * T + 6, w: 36, y0: g - 80, y1: g, top: g - 88 }; }),   // 碰撞框比圖小一點（上 8、左右各 4），對孩子寬容一些
+    ...LV.branches.map(x => { const g = gt(x + 2); return { kind: 'branch', x: x * T + 6, w: 180, y0: g - 100, y1: g - 46, g }; }),
+  ];
+  document.getElementById('sub').textContent = `第 ${LV.n} 關「${LV.name}」`;
+}
+
+// ---- 狀態 ----
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const ov = document.getElementById('ov');
+const load = src => { const i = new Image(); i.src = src; return i; };
+const img = load('sprites/run.png'), slideImg = load('sprites/slide.png'), starImg = load('sprites/star.png'), itemsImg = load('sprites/items.png'), branchImg = load('sprites/branch.png');
+const angelImg = load('sprites/angel_v2.png'), shepImg = load('sprites/shepherd_views.png'), npcShepImg = load('sprites/npc_shepherd.png');   // 開場動畫：天使（參考圖）、牧羊人正面／側面
+const breathImg = load('sprites/lamb_breath.png');   // 各關與開場的小羊
+// 場景美術素材（自然物件、建築）：已預先縮到遊戲用的大小
+const PROP = {};
+for (const n of ['rock_a', 'rock_b', 'thorn', 'tree', 'stable', 'inn', 'log', 'vine', 'pile', 'stall', 'pad_a', 'pad_squash', 'pad_spark', 'lamp_off', 'lamp_on', 'goal_camp', 'goal_fire', 'goal_sign', 'goal_gate']) PROP[n] = load('sprites/props/' + n + '.png');
+// 屋頂平台用的房子：roof = 主要屋頂在圖高的幾 %（屋頂上的盆栽、遮陽棚只是裝飾）
+const HOUSES = [['house_small', .05], ['house_terrace', .32], ['house_balcony', .04], ['house_awning', .08]].map(([n, roof]) => ({ img: load('sprites/props/' + n + '.png'), roof }));
+function propShadow(cx, y, w) {   // 障礙物腳下的影子，和背景裡的石頭分得出來
+  ctx.fillStyle = 'rgba(40,20,10,.45)'; ctx.beginPath(); ctx.ellipse(cx, y + 1, w * .55, 6, 0, 0, Math.PI * 2); ctx.fill();
+}
+function drawProp(o, cam) {   // 新障礙（木頭、矮荊棘、荊棘枝堆）：圖置中在碰撞框上，腳底對齊地面
+  const im = PROP[o.kind], cx = o.x + o.w / 2 - cam;
+  if (!ready(im)) { px(cx - o.w / 2, o.y0, o.w, o.y1 - o.y0, o.kind === 'log' ? '#8a5a2a' : '#5a6a2a'); return; }
+  propShadow(cx, o.y1, im.width); ctx.drawImage(im, Math.round(cx - im.width / 2), o.y1 - im.height + 2);
+}
+function propOK(n) { return LV.theme !== 'town' && ready(PROP[n]); }   // 各關與開場的小羊
+const wingImg = load('sprites/wing_fx.png');   // 翅膀道具：背上的翅膀
+// 各關背景圖：gl = 原圖中「地面的遠端邊緣」的 y，會對齊到遊戲地面上方 20px
+const BGI = { wild: { img: load('bg/bg_wild.webp'), gl: 612 }, hill: { img: load('bg/bg_hill.webp'), gl: 822 }, town: { img: load('bg/bg_town.webp'), gl: 694 } };
+function drawBGImage(b, cam, d) {
+  const im = b.img, w = im.width;
+  const top = GY - 20 - b.gl + d * .2;
+  const off = Math.round(cam * .2) % (2 * w);
+  for (let k = -1; k < 3; k++) {
+    const x = k * w - off;
+    if (x > W || x + w < 0) continue;
+    if (((k % 2) + 2) % 2) { ctx.save(); ctx.translate(x + w, Math.round(top)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }   // 左右翻轉接起來，接縫比較不明顯
+    else ctx.drawImage(im, x, Math.round(top));
+  }
+}   // 翅膀道具：背上的翅膀
+const holyImg = load('sprites/holy_front.png'), mangerImg = load('sprites/manger_v2.png'), lambImg = load('sprites/lamb_v2.png');   // 第 4 關：依「聖誕聖經故事角色設定」參考圖製作
+const ITEM = { staff: 0, lamp: 1, rope: 2, bread: 3, water: 4, badge: 5, wing: 6 };   // items.png 的順序
+const ready = i => i.complete && i.naturalWidth;
+let state = 'title', easy = false, showBox = false, introT = 0, introScene = -1, introSeen = false;
+let p, hearts, cp, cpSave, freeze, t = 0, animT = 0, msg = '', camY = 0, endT = 0;
+const results = {};                                   // 各關結果（記在這台裝置，重新整理也還在）
+try { Object.assign(results, JSON.parse(localStorage.getItem('bp_results') || '{}')); } catch (e) {}
+// ---- 星星票券（啦里吧冬季聖誕市集）----
+const TICKET = { event: '啦里吧冬季聖誕市集', place: 'D 區', prefix: 'LLB' };
+function myTicket() { try { return JSON.parse(localStorage.getItem('bp_ticket') || 'null'); } catch (e) { return null; } }
+// 驗證碼：由票券編號和星星數算出來，工作人員的排行榜頁會用同樣的算法核對（防止改截圖上的數字）
+const VC_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function verifyCode(code, stars) { let h = 7; for (const ch of `${code}|${stars}|bethlehem`) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return VC_ABC[h % 31] + VC_ABC[Math.floor(h / 31) % 31]; }
+function totalStars() { return LEVELS.reduce((a, l) => a + (results[l.n] ? results[l.n].got : 0), 0); }
+function missingLevels() { return LEVELS.filter(l => !results[l.n]); }
+function issueTicket() {
+  let tk = myTicket();
+  if (tk) {   // 兌換前重玩、撿到更多星星，票券上的星星數跟著更新；兌換（核銷）後就固定
+    const n = totalStars(); if (!tk.used && n > tk.stars) { tk.stars = n; try { localStorage.setItem('bp_ticket', JSON.stringify(tk)); } catch (e) {} }
+    return tk;
+  }
+  const n = 1000 + Math.floor(Math.random() * 9000), chk = 'ABCDEFGHJKMNPQRSTUVWXYZ'[(n * 7 + 3) % 23];   // 檢查碼：工作人員可對照 tools 說明
+  tk = { code: `${TICKET.prefix}-${n}-${chk}`, time: Date.now(), stars: totalStars(), used: false };
+  try { localStorage.setItem('bp_ticket', JSON.stringify(tk)); } catch (e) {}
+  return tk;
+}
+function ticketRow() {
+  const miss = missingLevels();
+  if (!miss.length) return '<p class="tk-ready">你完成了全部 4 關，可以領取星星票券！</p><div class="row"><button class="big" type="button" data-go="ticket">🎟 領取星星票券</button></div>';
+  return `<p class="tk-need">還差 ${miss.map(l => `第 ${l.n} 關「${l.name}」`).join('、')}。<br>4 關都完成，就能領取星星票券，到${TICKET.place}兌換小禮物！</p>
+    <div class="row"><button class="big" type="button" data-go="lv${miss[0].n}">去玩第 ${miss[0].n} 關</button></div>`;
+}
+let jumpHeld = false, buffer = 0, coyote = 0, cut = false, msgT = 0, msgDur = 1.6, puffs = [], jumpIds = new Set(), slideIds = new Set(), hinted = {}, teach = false, forceFull = false;
+function say(s, dur = 1.6) { msg = s; msgT = t; msgDur = dur; }
+// ---- 音效（Web Audio 即時合成，不需音檔；第一次按鍵或點擊後才會啟動）----
+let actx = null, muted = false;
+try { muted = localStorage.getItem('bp_muted') === '1'; } catch (e) {}
+function audio() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (actx.state !== 'running' && !document.hidden) actx.resume().catch(() => {});
+  return actx;
+}
+function tone(freq, dur, type = 'square', vol = .08, slide = 0, delay = 0) {
+  if (muted) return;
+  const a = audio(); if (!a) return;
+  const t0 = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .02);
+}
+const SFX = {
+  jump:  () => tone(420, .14, 'square', .06, 380),
+  jump2: () => tone(620, .14, 'square', .06, 500),
+  star:  () => { tone(1320, .08, 'triangle', .07); tone(1760, .12, 'triangle', .07, 0, .06); },
+  item:  () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .12, 'triangle', .08, 0, i * .07)),
+  heal:  () => { tone(523, .1, 'sine', .1); tone(784, .18, 'sine', .1, 0, .08); },
+  hurt:  () => tone(220, .25, 'sawtooth', .07, -150),
+  fall:  () => tone(500, .45, 'triangle', .07, -420),
+  slide: () => tone(160, .12, 'sine', .05, -60),
+  boing: () => tone(180, .3, 'sine', .1, 520),
+  angel: () => [1047, 1319, 1568, 2093, 1568, 2093].forEach((f, i) => tone(f, .5, 'sine', .05, 0, i * .12)),
+  gloria: () => { [523, 659, 784].forEach(f => tone(f, 1.6, 'triangle', .05)); [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .9, 'sine', .04, 0, .4 + i * .15)); },
+  rumble:() => { tone(90, .5, 'sawtooth', .05, -30); tone(70, .6, 'triangle', .06, -20, .1); },
+  check: () => [392, 523, 659].forEach((f, i) => tone(f, .16, 'triangle', .08, 0, i * .09)),
+  clear: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .2, 'triangle', .08, 0, i * .12)),
+  // 結尾：〈平安夜〉開頭（1818 年的曲子，已是公共領域）
+  ending: () => { let d = 0; for (const [f, l] of [[392,.75],[440,.25],[392,.5],[330,1.2],[392,.75],[440,.25],[392,.5],[330,1.4]]) { tone(f, l * .95, 'triangle', .07, 0, d); d += l * .8; } },
+};
+
+// ---- 背景音樂（Suno 製作；已剪成可無縫循環：從 loopStart 播到 loopEnd 再接回 loopStart）----
+const BGM = { title: [3.5, 44.75], intro: [null, null], wild: [10.1, 66.52], hill: [16.3, 66.35], town: [5.3, 46.23], manger: [6.5, 49.53], ending: [16.8, 60.4] };   // [loopStart, loopEnd] 秒；開場不循環
+const BGM_VOL = 1;                                   // 音檔已統一到 -15 LUFS
+let musicOff = false, bgmBuf = {}, bgmLoading = {}, bgmNow = null;   // bgmNow = { name, src, gain }
+try { musicOff = localStorage.getItem('bp_music_off') === '1'; } catch (e) {}
+function loadBgm(name) {
+  if (bgmBuf[name] || bgmLoading[name] || !actx) return;
+  bgmLoading[name] = fetch('audio/bgm_' + name + '.mp3').then(r => r.arrayBuffer()).then(d => new Promise((ok, no) => actx.decodeAudioData(d, ok, no)))
+    .then(b => { bgmBuf[name] = b; updateMusic(); }).catch(() => {});
+}
+function wantBgm() {
+  if (state === 'intro') return 'intro';
+  if (state === 'title') return 'title';
+  if (state === 'end') return 'ending';
+  if (state === 'ending') return null;               // 抵達馬槽：音樂淡出，播〈平安夜〉的小段落
+  return LV.theme;
+}
+function bgmLevel() {                                 // 暫停、過關、失敗時音樂變小聲；第 4 關最後一段跟著腳步慢慢變小聲
+  let v = BGM_VOL;
+  if (state === 'pause' || state === 'fail' || state === 'clear') v *= .5;
+  if (state === 'play' && LV.calmFrom && p && p.x > LV.calmFrom * T) v *= Math.max(.45, 1 - (p.x - LV.calmFrom * T) / (10 * T) * .55);
+  return v;
+}
+function updateMusic() {
+  if (!actx) return;
+  const name = musicOff ? null : wantBgm(), now = actx.currentTime;
+  if (bgmNow && bgmNow.name !== name) {               // 換曲：舊的 0.8 秒淡出
+    const old = bgmNow; old.gain.gain.cancelScheduledValues(now); old.gain.gain.setValueAtTime(old.gain.gain.value, now);
+    old.gain.gain.linearRampToValueAtTime(0, now + .8); try { old.src.stop(now + .85); } catch (e) {}
+    bgmNow = null;
+  }
+  if (!name) return;
+  if (!bgmNow) {
+    if (!bgmBuf[name]) { loadBgm(name); return; }
+    const src = actx.createBufferSource(), gain = actx.createGain(), [ls, le] = BGM[name];
+    src.buffer = bgmBuf[name];
+    if (ls != null) { src.loop = true; src.loopStart = ls; src.loopEnd = Math.min(le, src.buffer.duration); }
+    gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(bgmLevel(), now + 1);
+    src.connect(gain).connect(actx.destination); src.start();
+    bgmNow = { name, src, gain, lv: bgmLevel() };
+    src.onended = () => { if (bgmNow && bgmNow.src === src) bgmNow = null; };
+    for (const n of ['title', 'intro', LV.theme, 'ending']) loadBgm(n);   // 先把接下來可能用到的音樂載好
+    return;
+  }
+  const v = bgmLevel();
+  if (Math.abs(v - bgmNow.lv) > .01) { const g = bgmNow.gain.gain; bgmNow.lv = v; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.setTargetAtTime(v, now, .25); }
+}
+
+function mode() { return easy ? MODES.easy : MODES.normal; }
+function reset(full) {
+  if (full) { cp = null; cpSave = { stars: [], breads: [], items: [] }; hinted = {}; }
+  teach = false; puffs = [];
+  stars.forEach(s => { s.got = cpSave.stars.includes(s.id); s.x = s.x0; s.y = s.y0; });
+  breads.forEach(b => b.got = cpSave.breads.includes(b.id));
+  items.forEach(it => it.got = cpSave.items.includes(it.id));
+  const x0 = cp ? cp * T + T / 2 : 6 * T;
+  p = { x: x0, y: gyAt(x0), vy: 0, ground: true, inv: 0, air: 0, sliding: false, slideT: 0, fx: { water: 0, lamp: 0, staff: 0, wing: 0, rope: false }, glide: false };
+  boulders = LV.boulders.map(x => ({ x: x * T, y: gyAt(x * T) - 22, vy: 0, r: 22, rot: 0, active: false, fall: false, gone: x * T < x0 + 300 }));
+  camY = gyAt(x0) - GY;
+  hearts = 3; freeze = .6; say(cp ? '從檢查點出發' : '');
+}
+function showTitle(n) {
+  buildLevel(n); reset(true);
+  p.x = 10 * T; p.y = gyAt(p.x); camY = p.y - GY; animT = .35;   // 標題畫面：停在奔跑姿勢
+  setState('title');
+}
+const ICON = {
+  easy: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>',
+  music: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+  sfx: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',
+  again: '<path d="M5 12a7 7 0 1 0 2.300-5.200L5 9"/><path d="M5 4v5h5"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+};
+function phoneRow(title) {   // 手機版：設定按鈕放進畫面裡（標題畫面、暫停畫面）
+  const sw = (go, icon, label, on) => `<button class="set" type="button" data-go="${go}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg>${label}<i></i></button>`;
+  const act = (go, icon, label) => `<button class="set" type="button" data-go="${go}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg>${label}</button>`;
+  return `<div class="row">${sw('easy', 'easy', '輕鬆模式', easy)}${sw('music', 'music', '音樂', !musicOff)}${sw('sfx', 'sfx', '音效', !muted)}${title ? '' : act('restart', 'again', '這關重來')}${FS_OK && !document.fullscreenElement ? act('fs', 'full', '全螢幕') : ''}</div>`;
+}
+function setState(s) {
+  state = s; if (s !== 'play') dropInputs(); updateMusic(); document.getElementById('stage').classList.toggle('playing', s === 'play');
+  if (s !== 'play' && s !== 'pause') msg = '';            // 過關／失敗／標題畫面不顯示遊戲中的提示字
+  document.getElementById('bPause').textContent = s === 'pause' ? '繼續' : '暫停';
+  const got = stars.filter(x => x.got).length, nextLv = LEVELS[LV.n];
+  const pick = LEVELS.map(l => `<button class="lv" type="button" data-go="lv${l.n}" aria-pressed="${l === LV}" aria-label="第 ${l.n} 關 ${l.name}"><b>${l.n}</b>${l.name}</button>`).join('');
+  const cards = {
+    title: `<div class="card title"><div class="top"><img class="hero" src="sprites/portrait_front.png" alt="牧羊人" width="192" height="264"><h2>第 ${LV.n} 關　${LV.name}</h2>
+      <p>${LV.intro}</p></div>
+      <p class="verse">${LV.verse}</p>
+      <div class="row"><button class="start" type="button" data-go="play">開始</button>${LV.n === 1 ? `<button class="set" type="button" data-go="intro"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.film}</svg>看開場動畫</button>` : ''}</div>
+      ${PHONE ? `<p class="howto">按右下 ▲ 跳、按住左下 ▼ 滑行</p>` : ''}
+      <div class="row pick">選關：${pick}</div>${PHONE ? phoneRow(true) : ''}${myTicket() ? '<button class="tkbtn" type="button" data-go="ticket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.600 7.400L22 12l-7.400 2.600L12 22l-2.600-7.400L2 12l7.400-2.600z"/></svg>查看我的星星票券</button>' : ''}</div>`,
+    pause: `<div class="card"><h2>暫停</h2><button class="start" type="button" data-go="resume">繼續</button>${PHONE ? phoneRow(false) : ''}</div>`,
+    fail: `<div class="card"><h2>差一點點！</h2><p>心用完了，從${cp ? '檢查點' : '起點'}再試一次。</p>
+      <button class="big" type="button" data-go="retry">再試一次</button></div>`,
+    clear: `<div class="card"><h2>第 ${LV.n} 關完成！</h2>
+      ${got >= stars.length * .8 ? '<img class="badge" src="sprites/badge.png" alt="星星徽章" width="48" height="48"><p><b>獲得星星徽章！</b></p>' : `<p class="verse">收集 ${Math.ceil(stars.length * .8)} 顆以上星星可以得到星星徽章</p>`}
+      <p>收集星星 <b>${got}</b> / ${stars.length}</p>
+      ${nextLv ? `<div class="row"><button class="big" type="button" data-go="next">前往第 ${nextLv.n} 關：${nextLv.name}</button><button class="btn" type="button" data-go="again">再玩一次</button></div>`
+               : `<p class="verse">（下一關：${LV.next}，製作中）</p><button class="big" type="button" data-go="again">再玩一次</button>`}</div>`,
+  };
+  if (s === 'end') {
+    const rows = LEVELS.map(l => { const r = results[l.n]; return `<tr><td>第 ${l.n} 關　${l.name}</td><td>${r ? `${r.got} / ${r.total}` : '—'}</td><td>${r && r.got >= r.total * .8 ? '<img src="sprites/badge.png" alt="有徽章" width="24" height="24">' : ''}</td></tr>`; }).join('');
+    cards.end = `<div class="card wide"><h2>找到了！</h2>
+      ${ticketRow()}
+      <div class="cols"><div class="col">
+      <img class="magi" src="sprites/shepherd_lamb.png" alt="抱著小羊的牧羊人" width="128" height="192">
+      <p>牧羊人找到了包著布、臥在馬槽裡的嬰孩耶穌。</p>
+      <p class="verse">因今天在大衛的城裡，為你們生了救主，就是主基督。（路加福音 2:11）</p>
+      <p class="verse">牧羊的人回去了，因所聽見所看見的一切事，正如天使向他們所說的，就歸榮耀與神，讚美他。（路加福音 2:20）</p>
+      <p class="verse">（排灣語經文：待提供）</p>
+      </div><div class="col">
+      <img class="magi" src="sprites/magi_group.png" alt="三位東方博士捧著黃金、乳香、沒藥" width="224" height="156">
+      <p>後來，東方的博士也跟著星星來朝拜祂。</p>
+      <div class="gifts"><span><i style="background-position:0 0"></i>黃金</span><span><i style="background-position:-64px 0"></i>乳香</span><span><i style="background-position:-128px 0"></i>沒藥</span></div>
+      <p class="verse">進了房子，看見小孩子和他母親馬利亞，就俯伏拜那小孩子，揭開寶盒，拿黃金、乳香、沒藥為禮物獻給他。（馬太福音 2:11）</p>
+      </div></div>
+      <table class="sum"><thead><tr><th>關卡</th><th>星星</th><th>徽章</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="row"><button class="btn" type="button" data-go="lv1">從第 1 關再玩一次</button><button class="btn" type="button" data-go="again">再玩這關</button></div></div>`;
+  }
+  ov.innerHTML = cards[s] || '';
+  ov.hidden = s === 'play' || s === 'ending' || s === 'arrive' || s === 'intro';
+  bSkip.hidden = s !== 'intro';
+  const b = ov.querySelector('button'); if (b) b.focus({ preventScroll: true });
+}
+// ---- 星星票券畫面 ----
+const tview = document.getElementById('tview'), tkStaff = document.getElementById('tkStaff');
+function fmtTime(ms) { const d = new Date(ms), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}/${z(d.getMonth() + 1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+// 測試用：長按票券編號 5 秒，出現「清除紀錄」按鈕（要再按一次才會清除）
+{
+  const code = document.getElementById('tkCode'), rb = document.getElementById('tkReset'); let rt = 0;
+  code.addEventListener('pointerdown', e => { e.preventDefault(); clearTimeout(rt); rt = setTimeout(() => { rb.hidden = false; navigator.vibrate?.(30); }, 5000); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) code.addEventListener(ev, () => clearTimeout(rt));
+  code.addEventListener('contextmenu', e => e.preventDefault());
+  rb.onclick = () => {
+    try { localStorage.removeItem('bp_ticket'); localStorage.removeItem('bp_results'); } catch (e) {}
+    for (const k of Object.keys(results)) delete results[k];
+    rb.hidden = true; tview.hidden = true; showTitle(1);
+  };
+}
+function showTicket(tk) {
+  document.getElementById('tkReset').hidden = true;
+  document.getElementById('tkEvent').textContent = TICKET.event;
+  document.getElementById('tkCode').textContent = 'No. ' + tk.code;
+  document.getElementById('tkStars').innerHTML = `⭐ 星星 <b>${tk.stars}</b> 顆<span>驗證碼 <b>${verifyCode(tk.code, tk.stars)}</b></span>`;
+  document.getElementById('tkMeta').textContent = fmtTime(tk.time);
+  document.getElementById('tkHow').innerHTML = `請截圖，或直接出示這個畫面，<br>到 <b>${TICKET.place}</b> 向工作人員兌換小禮物 🎁<br><small>（每人限換一次）</small>`;
+  document.getElementById('tkRank').textContent = tk.used ? '你的星星數已登記，晚上 7 點公布星星排行榜，前 10 名加碼送小禮物！'
+    : '🏆 晚上 7 點公布星星排行榜，前 10 名加碼送小禮物！兌換時會登記你的星星數；想衝高分，兌換前可以回去重玩關卡多撿星星。';
+  document.getElementById('tkStamp').hidden = !tk.used;
+}
+function openTicket() {
+  if (missingLevels().length && !myTicket()) return;
+  const tk = issueTicket(); showTicket(tk);
+  tview.hidden = false; if (state === 'play') setState('pause');
+  SFX.clear(); { const sb = document.getElementById('tkSave'); (sb.hidden ? document.getElementById('tkClose') : sb).focus({ preventScroll: true }); }
+}
+document.getElementById('tkClose').onclick = () => { tview.hidden = true; };
+addEventListener('keydown', e => { if (!tview.hidden && e.key === 'Escape') tview.hidden = true; });
+// 工作人員核銷：長按 2 秒，蓋上「已兌換」章（記在這台裝置）
+let staffT = null;
+tkStaff.addEventListener('pointerdown', e => {
+  e.preventDefault(); tkStaff.classList.add('hold');
+  staffT = setTimeout(() => { const tk = myTicket(); if (tk) { tk.used = true; try { localStorage.setItem('bp_ticket', JSON.stringify(tk)); } catch (e2) {} showTicket(tk); SFX.check(); } tkStaff.classList.remove('hold'); }, 2000);
+});
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tkStaff.addEventListener(ev, () => { clearTimeout(staffT); tkStaff.classList.remove('hold'); });
+// 儲存票券圖片：畫成一張 PNG 下載（有些瀏覽器不允許下載，那就請孩子截圖）
+// 在 claude.ai 裡要透過 downloads 能力存檔；拿不到（例如公開連結的訪客）就把按鈕藏起來，改請孩子截圖
+let dlApi = null;
+if (!window.claude?.use) document.getElementById('tkSave').hidden = false;   // 自己架站時：直接用瀏覽器下載
+else window.claude.use('downloads').then(d => { if (d) { dlApi = d; document.getElementById('tkSave').hidden = false; } }).catch(() => {});
+document.getElementById('tkSave').onclick = () => {
+  const tk = myTicket(); if (!tk) return;
+  const c = document.createElement('canvas'); c.width = 720; c.height = 1000; const g = c.getContext('2d');
+  g.fillStyle = '#0b1128'; g.fillRect(0, 0, 720, 1000);
+  g.fillStyle = '#8a5a2a'; g.fillRect(40, 40, 640, 920); g.fillStyle = '#ffd56b'; g.fillRect(48, 48, 624, 904); g.fillStyle = '#fff6dc'; g.fillRect(56, 56, 608, 888);
+  g.textAlign = 'center'; g.fillStyle = '#8a3a1c'; g.font = '700 30px "Noto Sans TC", sans-serif'; g.fillText(TICKET.event, 360, 130);
+  const bi = new Image(); bi.src = 'sprites/badge.png';
+  const finish = () => {
+    if (bi.complete && bi.naturalWidth) { g.imageSmoothingEnabled = false; g.drawImage(bi, 296, 160, 128, 128); }
+    g.fillStyle = '#b06a00'; g.font = '700 64px "Noto Serif TC", serif'; g.fillText('星星票券', 360, 360);
+    g.fillStyle = '#3a2410'; g.font = '400 28px "Noto Sans TC", sans-serif'; g.fillText('恭喜牧羊人完成《伯利恆之星》全部 4 關！', 360, 420);
+    g.setLineDash([10, 8]); g.strokeStyle = '#c9a46a'; g.lineWidth = 3; g.beginPath(); g.moveTo(90, 470); g.lineTo(630, 470); g.moveTo(90, 560); g.lineTo(630, 560); g.stroke(); g.setLineDash([]);
+    g.font = '700 52px Menlo, Consolas, monospace'; g.fillText('No. ' + tk.code, 360, 535);
+    g.fillStyle = '#6b5236'; g.font = '400 26px "Noto Sans TC", sans-serif'; g.fillText(`${fmtTime(tk.time)}　・　星星 ${tk.stars} 顆　・　驗證碼 ${verifyCode(tk.code, tk.stars)}`, 360, 610);
+    g.fillStyle = '#ffe9a8'; g.fillRect(90, 660, 540, 170); g.fillStyle = '#3a2410'; g.font = '700 30px "Noto Sans TC", sans-serif';
+    g.fillText('請出示這張圖片，', 360, 720); g.fillText(`到 ${TICKET.place} 向工作人員兌換小禮物`, 360, 780); g.font = '400 24px "Noto Sans TC", sans-serif'; g.fillText('（每人限換一次）', 360, 818);
+    if (tk.used) { g.save(); g.translate(360, 470); g.rotate(-.24); g.strokeStyle = '#c0392b'; g.lineWidth = 8; g.strokeRect(-150, -55, 300, 110); g.fillStyle = '#c0392b'; g.font = '700 72px "Noto Serif TC", serif'; g.fillText('已兌換', 0, 26); g.restore(); }
+    c.toBlob(b => {
+      if (!b) return; const name = `星星票券-${tk.code}.png`;
+      if (dlApi) { dlApi.save({ filename: name, data: b }).catch(err => { if (!['declined', 'rate_limited'].includes(err?.code)) document.getElementById('tkSave').hidden = true; }); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+  };
+  if (bi.complete) finish(); else { bi.onload = finish; bi.onerror = finish; }
+};
+
+ov.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]')?.dataset.go;
+  if (!go) return;
+  if (go === 'play' && LV.n === 1 && !introSeen) { startIntro(); return; }   // 第一次玩第 1 關：先看開場
+  if (go === 'intro') { startIntro(); return; }
+  if (go === 'play' || go === 'again') { reset(true); setState('play'); }
+  if (go === 'resume') setState('play');
+  if (['easy', 'music', 'sfx'].includes(go)) { document.getElementById({ easy: 'bEasy', music: 'bMusic', sfx: 'bMute' }[go]).click(); setState(state); return; }
+  if (go === 'restart') { reset(true); setState('play'); return; }
+  if (go === 'fs') { goFull(); return; }
+  if (go === 'retry') { reset(false); setState('play'); }
+  if (go === 'next') showTitle(LV.n + 1);
+  if (go === 'ticket') { openTicket(); return; }
+  if (go.startsWith('lv')) showTitle(+go.slice(2));
+});
+
+// ---- 開場動畫的流程 ----
+const bSkip = document.getElementById('bSkip');
+function startIntro() { reset(true); introT = 0; introScene = -1; setState('intro'); }
+function endIntro() { introSeen = true; reset(true); setState('play'); }
+function introNext() {                                  // 點一下：跳到下一段
+  const i = INTRO_START.findIndex(st => st > introT) - 1;
+  if (i >= INTRO.length - 1) endIntro(); else introT = INTRO_START[i + 1];
+}
+bSkip.onclick = endIntro;
+
+// ---- 輸入 ----
+// 每根手指、每個按鍵各自記錄（id），放開其中一個不會影響另一個還按著的
+function press(id) {
+  if (state !== 'play') return;
+  jumpIds.add(id); jumpHeld = true; buffer = .15; cut = false;   // 提早 0.15 秒按跳也算數
+}
+function release(id) { if (!jumpIds.delete(id) || jumpIds.size) return; jumpHeld = false; if (p && p.vy < 0 && !cut && !p.noCut) { p.vy *= .5; cut = true; } }
+function dropInputs() {   // 全部當作放開：暫停、切換 App 時用，回來才不會卡住某個按鍵
+  jumpIds.clear(); slideIds.clear(); jumpHeld = false; buffer = 0;
+  for (const b of document.querySelectorAll('.vk.on')) b.classList.remove('on');
+}
+// 切換 App、接電話、鎖螢幕、切到別的視窗：自動暫停，聲音也停
+function goAway() { dropInputs(); if (state === 'play') setState('pause'); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { goAway(); actx?.suspend().catch(() => {}); } else if (actx) audio();
+});
+addEventListener('pagehide', goAway);
+addEventListener('blur', goAway);
+addEventListener('pointerdown', () => { if (actx) audio(); }, true);   // iPhone 回來後要點一下才能恢復聲音
+addEventListener('keydown', e => {
+  if (state === 'intro') {
+    if (e.code === 'Escape') { e.preventDefault(); endIntro(); }
+    else if (['Space','Enter','ArrowRight','ArrowUp'].includes(e.code) && !e.repeat) { e.preventDefault(); introNext(); }
+    return;
+  }
+  if (['Space','ArrowUp','KeyW'].includes(e.code)) {
+    if (e.target.closest && e.target.closest('button') && state !== 'play') return;
+    e.preventDefault(); if (!e.repeat) press(e.code);
+  }
+  if (['ArrowDown','KeyS'].includes(e.code)) { e.preventDefault(); if (!e.repeat) slideIds.add(e.code); }
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (e.code === 'KeyH' && DEV) toggleBox();
+});
+addEventListener('keyup', e => {
+  if (['Space','ArrowUp','KeyW'].includes(e.code)) release(e.code);
+  if (['ArrowDown','KeyS'].includes(e.code)) slideIds.delete(e.code);
+});
+// 有虛擬按鍵時，觸控只認 ▲▼，碰到畫面其他地方不會動作；
+// 沒有虛擬按鍵的觸控筆電才用畫面分區：左邊 40% 按住滑行、右邊跳
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (state === 'intro') { introNext(); return; }
+  if (e.pointerType !== 'mouse' && getComputedStyle(document.getElementById('vkUp')).display !== 'none') return;
+  const r = cv.getBoundingClientRect();
+  const fx = rotated() ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;   // 直拿轉向時，畫面的「左邊」在螢幕上方
+  if (e.pointerType !== 'mouse' && fx < .4) slideIds.add(e.pointerId); else press(e.pointerId);
+});
+// 虛擬按鍵 ▲ 跳、▼ 滑行（按住）
+for (const [id, fn] of [['vkUp', e => press(e.pointerId)], ['vkDown', e => slideIds.add(e.pointerId)]]) {
+  const b = document.getElementById(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); navigator.vibrate?.(8); fn(e); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('on'));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+document.getElementById('bPause2').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); togglePause(); });
+function goFull() {
+  const el = document.documentElement;
+  el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}).finally(() => setState(state));
+}
+document.addEventListener('fullscreenchange', () => { if (state === 'title' || state === 'pause') setState(state); });
+const up = e => { slideIds.delete(e.pointerId); release(e.pointerId); };
+addEventListener('pointerup', up);
+addEventListener('pointercancel', up);
+
+function togglePause() { if (state === 'play') setState('pause'); else if (state === 'pause') setState('play'); }
+function toggleBox() { showBox = !showBox; bBox.setAttribute('aria-pressed', showBox); }
+const bPause = document.getElementById('bPause'), bEasy = document.getElementById('bEasy'), bBox = document.getElementById('bBox');
+bPause.onclick = togglePause;
+bBox.onclick = toggleBox;
+bEasy.onclick = () => { easy = !easy; bEasy.setAttribute('aria-pressed', easy); };
+document.getElementById('bRestart').onclick = () => { reset(true); setState('play'); };
+const bMusic = document.getElementById('bMusic');
+const showMusic = () => { bMusic.textContent = musicOff ? '音樂：關' : '音樂：開'; bMusic.setAttribute('aria-pressed', musicOff); };
+bMusic.onclick = () => { musicOff = !musicOff; showMusic(); try { localStorage.setItem('bp_music_off', musicOff ? '1' : '0'); } catch (e) {} audio(); updateMusic(); };
+showMusic();
+const bMute = document.getElementById('bMute');
+const showMute = () => { bMute.textContent = muted ? '音效：關' : '音效：開'; bMute.setAttribute('aria-pressed', muted); };
+bMute.onclick = () => { muted = !muted; showMute(); try { localStorage.setItem('bp_muted', muted ? '1' : '0'); } catch (e) {} if (!muted) SFX.star(); };
+showMute();
+// 瀏覽器規定：第一次點擊或按鍵之後才能出聲音，音樂也從那時開始
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { audio(); updateMusic(); }, { once: true });
+
+// ---- 物理 ----
+function supported(x) {
+  const a = Math.floor((x - HB.w / 2) / T), b = Math.floor((x + HB.w / 2 - 1) / T);
+  for (let i = a; i <= b; i++) if (!pitAt[i]) return true;
+  return false;
+}
+const HURT_TEXT = { rock: '撞到石頭了！', thorn: '被荊棘刺到了！', branch: '撞到樹枝了！要滑過去', wall: '撞到石牆了！按久一點跳高', boulder: '被滾石撞到了！', log: '撞到倒下的木頭了！', vine: '被矮荊棘刺到了！', pile: '被荊棘枝刺到了！' };
+function hurt(kind) {
+  if (p.inv > 0 || p.fx.water > 0) return;
+  hearts--; p.inv = mode().inv; SFX.hurt(); const ht = LV.hurtText?.[kind] || HURT_TEXT[kind]; if (ht) say(ht);
+  if (hearts <= 0) setState('fail');
+}
+function update(dt) {
+  t += dt;
+  if (freeze > 0) { freeze -= dt; return; }
+  // 教學暫停：等玩家按下對的按鍵才繼續；跳躍類的教學，這一跳一定是完整跳躍
+  if (teach) {
+    const ok = teach.need === 'slide' ? slideIds.size > 0 : buffer > 0;
+    if (!ok) return;
+    if (teach.need !== 'slide') { jumpHeld = true; forceFull = true; }
+    teach = false; say('');
+  }
+  const m = mode();
+  if (p.inv > 0) p.inv -= dt;
+  buffer -= dt; coyote -= dt;
+  const prevY = p.y, wasGround = p.ground;
+  // 最後一段：腳步慢慢放慢到 55%
+  const calm = LV.calmFrom && p.x > LV.calmFrom * T ? Math.max(.55, 1 - (p.x - LV.calmFrom * T) / (8 * T) * .45) : 1;
+  p.x += m.speed * calm * dt;
+  animT += dt * (m.speed * calm / 300);
+  p.vy += G * dt;
+  // 翅膀：在空中按住跳躍、開始往下掉時，慢慢滑翔
+  p.glide = p.fx.wing > 0 && !p.ground && jumpHeld && p.vy > 0 && !p.sliding;
+  if (p.glide) p.vy = Math.min(p.vy, GLIDE_V);
+  p.y += p.vy * dt;
+
+  // 落地：地面（含斜坡）+ 平台（只從上方站上去）
+  // 原本就站在地上時，地面上下 14px 內都會貼住，所以上下坡不會一直變成跳躍姿勢
+  let landed = false;
+  if (p.vy >= 0) {
+    const gy = gyAt(p.x), tol = wasGround ? 14 : 1;
+    if (supported(p.x) && p.y >= gy - (wasGround ? 14 : 0) && prevY <= gy + tol) { p.y = gy; landed = true; }
+    for (const pl of plats) {
+      if (p.x + HB.w / 2 > pl.x && p.x - HB.w / 2 < pl.x + pl.w && prevY <= pl.y + 1 && p.y >= pl.y) { p.y = pl.y; landed = true; }
+    }
+  }
+  // 彈跳草堆：站上去就自動彈高（一定是完整彈跳，空中還可以再二段跳）
+  if (landed) for (const pd of pads) if (p.x > pd.x + 4 && p.x < pd.x + pd.w - 4 && Math.abs(p.y - gyAt(p.x)) < 2) {
+    p.vy = -PAD_V; landed = false; p.ground = false; p.air = 0; buffer = 0; coyote = 0; p.noCut = true; p.sliding = false; pd.t = t; SFX.boing();
+    for (let i = 0; i < 6; i++) puffs.push({ x: p.x - 18 + i * 7, y: p.y - 10, vx: (i - 2.5) * 50, life: .35, c: '#e8c860' });
+  }
+  if (landed) { p.vy = 0; p.ground = true; p.air = 0; coyote = .1; p.noCut = false; }
+  else if (p.ground) { p.ground = false; }
+  // 滑行：在地面上按住 ↓ 才會趴下；放開就站起來，起跳也會取消
+  const wantSlide = slideIds.size > 0;
+  if (wantSlide && p.ground && buffer <= 0) { if (!p.sliding) SFX.slide(); p.slideT = p.sliding ? p.slideT + dt : 0; p.sliding = true; }
+  else p.sliding = false;
+  if (buffer > 0 && (p.ground || coyote > 0)) {
+    p.vy = -JV * (p.fx.staff > 0 ? 1.2 : 1); p.ground = false; buffer = 0; coyote = 0; SFX.jump();
+    p.noCut = forceFull; forceFull = false;
+    if (!jumpHeld) { p.vy *= .5; cut = true; }
+  } else if (buffer > 0 && !p.ground && p.air < 1) {
+    // 二段跳：空中可以再跳一次（教學時用完整的起跳力，保證跳得過大坑）
+    p.vy = -(forceFull ? JV * 1.2 : JV2) * (p.fx.staff > 0 ? 1.2 : 1); p.air = 1; buffer = 0; SFX.jump2();
+    p.noCut = forceFull; forceFull = false;
+    if (!jumpHeld) { p.vy *= .5; cut = true; }
+    for (let i = 0; i < 6; i++) puffs.push({ x: p.x - 18 + i * 7, y: p.y, vx: (i - 2.5) * 40, life: .35 });
+  }
+  for (const f of puffs) { f.life -= dt; f.x += f.vx * dt; f.y += 30 * dt; }
+  puffs = puffs.filter(f => f.life > 0);
+
+  // 掉坑
+  if (p.y > GY + 240) {
+    const pit = LV.pits.find(([s, l]) => p.x >= (s - 2) * T && p.x <= (s + l + 2) * T);
+    if (p.fx.rope && pit) {
+      // 繩索：不扣心，直接拉到坑的另一邊
+      p.fx.rope = false; p.x = (pit[0] + pit[1] + 1) * T; SFX.item();
+      p.y = gyAt(p.x); p.vy = 0; p.ground = true; p.air = 0; p.inv = m.inv; freeze = .6; say('繩索把你拉過去了！');
+      camY = p.y - GY;
+      return;
+    }
+    SFX.fall();
+    if (pit) for (const tc of LV.teach) if (tc.on === 'air' && tc.at === pit[0]) hinted[tc.key] = false;   // 大坑沒跳過：下次再教一次
+    if (m.pitHurt) { hearts--; if (hearts <= 0) { setState('fail'); return; } }
+    p.x = pit ? (pit[0] - 4) * T : p.x - 6 * T;
+    p.y = gyAt(p.x); p.vy = 0; p.ground = true; p.air = 0; p.inv = m.inv; freeze = .8; say('小心坑洞！');
+    camY = p.y - GY;
+    return;
+  }
+
+  const hb = p.sliding ? HB_SLIDE : HB;
+  const L = p.x - hb.w / 2, R = p.x + hb.w / 2, Tp = p.y - hb.h;
+  for (const o of obstacles) if (R > o.x && L < o.x + o.w && p.y > o.y0 && Tp < o.y1) hurt(o.kind);
+  // 滾石：牧羊人靠近時從坡上往左滾，跟著地面走，滾到坑洞會掉下去
+  for (const b of boulders) {
+    if (b.gone) continue;
+    if (!b.active) {
+      if (b.x - p.x > 1100) continue;
+      b.active = true; SFX.rumble();
+      if (!hinted.boulder) { hinted.boulder = true; say(LV.rollText || '滾石來了！跳過去！'); }
+    }
+    b.x -= BOULDER_V * dt; b.rot -= BOULDER_V * dt / b.r;
+    if (!b.fall && pitAt[Math.floor(b.x / T)] && b.y >= gyAt(b.x) - b.r - 1) b.fall = true;
+    if (b.fall) { b.vy += G * dt; b.y += b.vy * dt; if (b.y > GY + 300) b.gone = true; }
+    else b.y = gyAt(b.x) - b.r;
+    if (b.x < p.x - 900) b.gone = true;
+    if (R > b.x - b.r + 8 && L < b.x + b.r - 8 && p.y > b.y - b.r + 12 && Tp < b.y + b.r) hurt('boulder');   // 碰撞框比圖小，輕點跳也過得去
+  }
+  for (const k of ['water', 'lamp', 'staff', 'wing']) if (p.fx[k] > 0) p.fx[k] -= dt;
+  if (p.fx.lamp > 0) for (const s of stars) {          // 小油燈：附近的星星飛向牧羊人
+    if (s.got) continue;
+    const dx = p.x - s.x, dy = (p.y - 38) - s.y, d = Math.hypot(dx, dy);
+    if (d < 260 && d > 1) { const v = Math.min(d, 700 * dt); s.x += dx / d * v; s.y += dy / d * v; }
+  }
+  // 教學暫停：on 'ground' 停在障礙前；on 'air' 在大坑上空、快到最高點時停住
+  for (const tc of LV.teach) {
+    if (hinted[tc.key]) continue;
+    const at = tc.at * T, doing = tc.need === 'slide' ? wantSlide : buffer > 0;
+    const hit = tc.on === 'air'
+      ? !p.ground && p.air === 0 && p.vy > -150 && p.x > at - 2 * T && p.x < at + 2 * T && p.y < gyAt(p.x) - 20
+      : p.ground && p.x < at && p.x + HB.w / 2 > at - tc.gap;
+    if (!hit) continue;
+    hinted[tc.key] = true;
+    if (!doing) { teach = tc; msg = tc.text; msgT = Infinity; }
+  }
+  (LV.hints || []).forEach(([hx, text], i) => { if (!hinted['h' + i] && p.x >= hx * T) { hinted['h' + i] = true; say(text, 3); } });
+  const hit = (cx, cy, r) => cx + r > L && cx - r < R && cy + r > Tp && cy - r < p.y;
+  for (const s of stars) if (!s.got && hit(s.x, s.y, 18)) { s.got = true; SFX.star(); }
+  for (const b of breads) if (!b.got && hit(b.x, b.y, 18)) { b.got = true; hearts = Math.min(3, hearts + 1); SFX.heal(); }
+  for (const it of items) if (!it.got && hit(it.x, it.y, 20)) {
+    it.got = true; say(FX_TEXT[it.kind], it.kind === 'wing' ? 2.6 : 1.6); SFX.item();
+    if (it.kind === 'rope') p.fx.rope = true; else p.fx[it.kind] = FX[it.kind];
+  }
+  for (const c of LV.checkpoints) if (p.x >= c * T && (cp ?? 0) < c) {
+    cp = c; const ct = LV.cpText?.[LV.checkpoints.indexOf(c)]; say(ct || '到達檢查點！', ct ? 2.8 : 1.6); SFX.check();
+    cpSave = { stars: stars.filter(s => s.got).map(s => s.id), breads: breads.filter(b => b.got).map(b => b.id), items: items.filter(i => i.got).map(i => i.id) };
+  }
+  if (msg && t - msgT > msgDur && msgT !== Infinity) msg = '';
+  camY += (gyAt(p.x) - GY - camY) * Math.min(1, dt * 4);   // 鏡頭慢慢跟著地面高度
+  if (p.x >= LV.goal * T) {
+    const prev = results[LV.n];
+    results[LV.n] = { got: Math.max(stars.filter(s => s.got).length, prev ? prev.got : 0), total: stars.length };   // 同一關玩多次，記最好的成績
+    try { localStorage.setItem('bp_results', JSON.stringify(results)); } catch (e) {}
+    if (LEVELS[LV.n]) { endT = t; p.sliding = false; SFX.clear(); setState('arrive'); }   // 先停 1 秒看看終點，再出現過關訊息
+    else { endT = t; SFX.ending(); setState('ending'); }   // 最後一關：先停在馬槽前看一下，再出現結尾畫面
+  }
+}
+
+// ---- 繪圖 ----
+const rnd = (() => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; })();
+const skyStars = Array.from({ length: 150 }, () => ({ x: rnd() * W, y: rnd() * 420, r: rnd() < .15 ? 2 : 1, ph: rnd() * 6 }));
+// 伯利恆遠景的房子（固定亂數，每次都一樣）
+const TOWN = (() => {
+  const a = []; let x = -220;
+  while (x < 220) {
+    const w = 26 + Math.round(rnd() * 26), h = 24 + Math.round(rnd() * 46) + (Math.abs(x) < 80 ? 24 : 0);
+    a.push({ dx: x, w, h, tower: rnd() < .18, wins: Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => [4 + rnd() * (w - 12), 8 + rnd() * (h - 18), rnd() * 6]) });
+    x += w - 4 + Math.round(rnd() * 6);
+  }
+  return a;
+})();
+// 第 3 關中景的房子（固定亂數）
+const MIDH = (() => {
+  const a = []; let x = 0;
+  while (x < 1200) {
+    const w = 70 + Math.round(rnd() * 70), h = 90 + Math.round(rnd() * 110);
+    a.push({ x, w, h, dome: rnd() < .15, wins: Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => [8 + rnd() * (w - 24), 14 + rnd() * (h - 44), rnd() * 6]) });
+    x += w + 6 + Math.round(rnd() * 30);
+  }
+  return a;
+})();
+function hill(off, f, base, amp, color) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 8) {
+    const u = (x + off * f) / 1;
+    const y = base - amp * (Math.sin(u / 310) * .6 + Math.sin(u / 133 + 1.3) * .3 + Math.sin(u / 57) * .1);
+    ctx.lineTo(x, Math.round(y / 4) * 4);
+  }
+  ctx.lineTo(W, H); ctx.fill();
+}
+function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+function drawTown(prog, d) {
+  // 遠方山上的伯利恆：關卡愈後面，城鎮愈大、愈近
+  const s = .55 + .6 * prog, ox = 1010 - 240 * prog, by = 486 + d * .12;
+  ctx.fillStyle = '#332d66'; ctx.beginPath(); ctx.ellipse(ox, by + 40 * s, 340 * s, 90 * s, 0, Math.PI, 0); ctx.fill();
+  px(ox - 340 * s, by + 40 * s, Math.ceil(680 * s), 400, '#332d66');
+  const lg = ctx.createRadialGradient(ox, by - 20 * s, 10, ox, by - 20 * s, 260 * s);
+  lg.addColorStop(0, 'rgba(255,184,96,.22)'); lg.addColorStop(1, 'rgba(255,184,96,0)');
+  ctx.fillStyle = lg; ctx.fillRect(ox - 300 * s, by - 280 * s, 600 * s, 320 * s);
+  for (const hs of TOWN) {
+    const hx = ox + hs.dx * s, hw = Math.ceil(hs.w * s), hh = Math.ceil(hs.h * s);
+    px(hx, by - hh, hw, hh + 30 * s, '#1b1838');
+    if (hs.tower) { px(hx + hw / 2 - 5 * s, by - hh - 16 * s, Math.ceil(10 * s), Math.ceil(16 * s), '#1b1838'); }
+    for (const [wx, wy, ph] of hs.wins) {
+      ctx.globalAlpha = .75 + .25 * Math.sin(t * 1.5 + ph);
+      px(hx + wx * s, by - hh + wy * s, Math.max(2, Math.round(5 * s)), Math.max(3, Math.round(6 * s)), '#ffb860');
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function olives(cam, d) {
+  // 中景的橄欖樹剪影（不會碰撞）
+  const per = 520, off = (cam * .3) % per;
+  for (let k = -1; k < W / per + 2; k++) {
+    const x = k * per - off + 120, y = 572 + d * .25 + ((k + Math.floor(cam * .3 / per)) % 2) * 14;
+    px(x - 6, y - 70, 12, 70, '#1a1a2a'); px(x - 18, y - 60, 12, 6, '#1a1a2a'); px(x + 6, y - 74, 14, 6, '#1a1a2a');
+    ctx.fillStyle = '#20301f'; ctx.beginPath(); ctx.ellipse(x, y - 96, 64, 38, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2a3d27'; ctx.beginPath(); ctx.ellipse(x - 22, y - 108, 34, 22, 0, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function townBG(cam, d) {
+  // 遠方城牆 + 中景房子（視差），窗戶透出燈光
+  const wy = 470 + d * .1, off = Math.round(cam * .06) % 48;
+  px(0, wy, W, H - wy, '#1f1c42');
+  for (let x = -off; x < W; x += 48) px(x, wy - 12, 24, 12, '#1f1c42');
+  const per = 1200, o2 = Math.round(cam * .3) % per, by = 604 + d * .3;
+  for (let k = 0; k < 3; k++) for (const hs of MIDH) {
+    const x = hs.x + k * per - o2;
+    if (x > W || x + hs.w < 0) continue;
+    px(x, by - hs.h, hs.w, hs.h + 200, '#2c2752'); px(x, by - hs.h, hs.w, 5, '#3a3466');
+    if (hs.dome) { ctx.fillStyle = '#2c2752'; ctx.beginPath(); ctx.arc(x + hs.w / 2, by - hs.h, hs.w / 3, Math.PI, 0); ctx.fill(); }
+    for (const [wx, wy2, ph] of hs.wins) { ctx.globalAlpha = .7 + .3 * Math.sin(t * 1.3 + ph); px(x + wx, by - hs.h + wy2, 10, 12, '#ffb860'); }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawGuideStar(sx, sy) {
+  // 伯利恆之星：多層光暈 + 漸細的光芒（往下的光芒最長，像指著地上）+ 斜向小光芒 + 會閃的亮點
+  const pulse = 1 + .07 * Math.sin(t * 2.2), tw = .5 + .5 * Math.sin(t * 3.1);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const [r, a] of [[170, .22], [90, .32], [40, .5]]) {
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * pulse);
+    g.addColorStop(0, `rgba(255,226,150,${a})`); g.addColorStop(1, 'rgba(255,226,150,0)');
+    ctx.fillStyle = g; ctx.fillRect(sx - r * pulse, sy - r * pulse, r * 2 * pulse, r * 2 * pulse);
+  }
+  const ray = (ang, len, wid, col) => {        // 菱形光芒：中間寬、尾端尖
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang);
+    const g = ctx.createLinearGradient(0, 0, 0, len);
+    g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,236,180,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-wid, 0); ctx.lineTo(0, len); ctx.lineTo(wid, 0); ctx.lineTo(0, -wid * 1.5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  const P = Math.PI;
+  ray(0, 150 * pulse, 7, 'rgba(255,246,214,.95)');          // 下
+  ray(P, 78 * pulse, 6, 'rgba(255,246,214,.9)');            // 上
+  ray(P / 2, 74 * pulse, 6, 'rgba(255,246,214,.9)');        // 左
+  ray(-P / 2, 74 * pulse, 6, 'rgba(255,246,214,.9)');       // 右
+  for (let k = 0; k < 4; k++) ray(P / 4 + k * P / 2, (30 + 10 * tw) * pulse, 3.5, 'rgba(255,220,140,.75)');   // 斜向
+  ctx.restore();
+  const core = ctx.createRadialGradient(sx, sy, 0, sx, sy, 14);
+  core.addColorStop(0, '#ffffff'); core.addColorStop(.5, 'rgba(255,248,220,.95)'); core.addColorStop(1, 'rgba(255,230,160,0)');
+  ctx.fillStyle = core; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI * 2); ctx.fill();
+}
+function drawBG(cam, cy) {
+  const hillT = LV.theme === 'hill', townT = LV.theme === 'town', d = -cy;   // d：鏡頭往上移了多少（≥0）
+  const g = ctx.createLinearGradient(0, 0, 0, GY);
+  g.addColorStop(0, hillT || townT ? '#0a0c2a' : '#070c24'); g.addColorStop(1, hillT ? '#3b2f66' : townT ? '#35305f' : LV.theme === 'manger' ? '#3d2f5e' : '#2b2c5c');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const bgi = BGI[LV.theme];
+  if (bgi && ready(bgi.img)) { drawBGImage(bgi, cam, d); ctx.fillStyle = LV.theme === 'town' ? 'rgba(16,12,40,.32)' : 'rgba(16,12,40,.46)'; ctx.fillRect(0, 0, W, H); }   // 背景稍微壓暗，前景的障礙物比較清楚
+  else for (const s of skyStars) {
+    const a = .45 + .55 * Math.sin(t * 2 + s.ph) ** 2;
+    ctx.globalAlpha = a; px((s.x - cam * .02 + W * 10) % W, s.y, s.r * 2, s.r * 2, '#fff6dc');
+  }
+  ctx.globalAlpha = 1;
+  drawGuideStar(1060, 118);   // 伯利恆之星
+  if (bgi && ready(bgi.img)) return;   // 有背景圖時，不畫程式產生的山丘與剪影
+  if (townT) townBG(cam, d);
+  else if (hillT) {
+    hill(cam, .05, 500 + d * .1, 36, '#272452');
+    drawTown(Math.min(1, Math.max(0, p.x / (LV.goal * T))), d);
+    hill(cam + 400, .18, 560 + d * .22, 70, '#1e2347');
+    olives(cam, d);
+    hill(cam + 900, .32, 610 + d * .35, 46, '#171d38');
+  } else {
+    hill(cam, .12, 470 + d * .3, 70, '#222a55');
+    hill(cam + 900, .3, 545 + d * .3, 60, '#18203f');
+  }
+}
+function drawGround(cam) {
+  const a = Math.floor(cam / T) - 1, b = a + Math.ceil(W / T) + 2;
+  for (let i = a; i <= b; i++) {
+    const x = i * T - cam, gm = gyAt(i * T + T / 2), town = LV.theme === 'town';
+    const [cDirt, cSand, cTop, cP1, cP2, cEdge] = town ? ['#57493e', '#9c8b72', '#c4b394', '#463b32', '#6e604f', '#3e342c'] : BGI[LV.theme] ? ['#c98a42', '#e9b463', '#c79a3c', '#b07436', '#d99b4c', '#8a5626'] : ['#8a6a3e', '#c9a46a', '#6f8a3a', '#7a5c34', '#9b7a4a', '#5e4526'];
+    if (pitAt[i]) { px(x, gm + 40, T, H, '#090d1c'); continue; }
+    for (let c = 0; c < T; c += 8) {                 // 每 8px 一欄，斜坡會變成像素階梯
+      const g = Math.round(gyAt(i * T + c + 4) / 4) * 4;
+      px(x + c, g, 8, H - g, cDirt); px(x + c, g, 8, 14, cSand); px(x + c, g, 8, 5, cTop);
+    }
+    const h = (i * 7919) % 97;
+    if (town) { px(x, gm + 5, 2, 9, '#7d6c58'); px(x + 24, gm + 14, 2, 10, cP1); }   // 石板路的接縫
+    px(x + h % 40, gm + 24 + h % 30, 4, 4, cP1);
+    px(x + (h * 3) % 40, gm + 56 + h % 20, 4, 4, cP2);
+    // 裝飾小草：矮、圓、較少，避免看起來像荊棘（不會受傷）
+    if (!town && h % 7 === 0) { const g = gyAt(i * T + 14 + h % 24); px(x + 8 + h % 24, g - 3, 12, 3, '#7fa04a'); px(x + 11 + h % 24, g - 5, 6, 2, '#8fb05a'); }
+    if (pitAt[i - 1]) px(x, gm, 4, H - gm, cEdge);
+    if (pitAt[i + 1]) px(x + T - 4, gm, 4, H - gm, cEdge);
+  }
+}
+function drawSheep(wx, cam, useImg) {
+  const x = wx * T - cam, y = gyAt(wx * T + 20), bob = Math.sin(t * 3 + wx) > .7 ? -2 : 0;
+  if (ready(breathImg)) {   // 呼吸小羊（4 幀，每隻的節奏錯開），單數位置左右翻轉
+    const f = Math.floor(t * 3 + wx * 1.7) % 4;
+    if (wx % 2) { ctx.save(); ctx.translate(Math.round(x + 54), y - 54); ctx.scale(-1, 1); ctx.drawImage(breathImg, f * 64, 0, 64, 56, 0, 0, 64, 56); ctx.restore(); }
+    else ctx.drawImage(breathImg, f * 64, 0, 64, 56, Math.round(x - 10), y - 54, 64, 56);
+    return;
+  }
+  px(x + 4, y - 10, 4, 10, '#2b2230'); px(x + 24, y - 10, 4, 10, '#2b2230');
+  px(x, y - 30 + bob, 34, 22, '#efe9dc'); px(x + 4, y - 34 + bob, 26, 6, '#efe9dc');
+  px(x, y - 12 + bob, 34, 4, '#cfc6b4');
+  px(x + 30, y - 32 + bob, 12, 12, '#2b2230'); px(x + 38, y - 28 + bob, 3, 3, '#fff');
+}
+function drawRock(o, cam) {
+  const x = o.x - cam, y = o.y0;
+  const pk = Math.round(o.x / T) % 3 === 2 ? 'rock_b' : 'rock_a';   // 大石頭，每 3 個換成樹樁
+  if (propOK(pk)) { const im = PROP[pk]; propShadow(x + 20, o.y1, im.width); ctx.drawImage(im, Math.round(x + 20 - im.width / 2), o.y1 - im.height + 2); return; }
+  px(x + 6, y, 28, 6, '#8d8a92'); px(x, y + 6, 40, 34, '#7d7a80');
+  px(x + 4, y + 6, 14, 8, '#a5a2a8'); px(x, y + 30, 40, 10, '#55525a'); px(x + 28, y + 6, 12, 24, '#68656d');
+}
+function drawThorn(o, cam) {
+  const x = o.x - cam, y = o.y0;
+  if (propOK('thorn')) { const im = PROP.thorn; propShadow(x + 22, o.y1, im.width); ctx.drawImage(im, Math.round(x + 22 - im.width / 2), o.y1 - im.height + 2); return; }
+  px(x + 4, y + 8, 36, 26, '#2f5a35'); px(x, y + 16, 44, 18, '#2f5a35'); px(x + 10, y + 2, 22, 8, '#3d7044');
+  for (let i = 0; i < 6; i++) px(x + 2 + i * 7, y + (i % 2 ? 0 : 6), 3, 6, '#cfe0a0');
+  px(x + 12, y + 14, 5, 5, '#c0392b'); px(x + 28, y + 20, 5, 5, '#c0392b');
+}
+function drawWall(o, cam) {
+  // 石牆：一塊一塊疊起來，頂上有草
+  const x = o.x - 4 - cam, y = o.top;
+  px(x, y + 4, 44, 84, '#9a8f7e');
+  for (let r = 0; r < 4; r++) {
+    const yy = y + 4 + r * 21, off = r % 2 ? 0 : 12;
+    px(x, yy + 19, 44, 2, '#5d554a'); px(x, yy + 1, 44, 3, '#b8ad9a');
+    for (let c = off; c < 44; c += 24) px(x + c, yy, 2, 19, '#5d554a');
+  }
+  px(x + 30, y + 6, 14, 82, 'rgba(0,0,0,.14)');
+  px(x - 2, y, 48, 6, '#6f8a3a'); px(x + 4, y - 3, 10, 3, '#8fb05a'); px(x + 26, y - 3, 8, 3, '#8fb05a');
+}
+function drawBoulder(b, cam) {
+  const x = b.x - cam, y = b.y, sand = !!BGI[LV.theme];   // 有背景圖時改用和石頭素材一樣的土黃色
+  ctx.fillStyle = sand ? '#8a6440' : '#6d6258'; ctx.beginPath(); ctx.arc(x, y, b.r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = sand ? '#b48a5e' : '#887b6e'; ctx.beginPath(); ctx.arc(x - 5, y - 6, b.r - 8, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(b.rot);
+  ctx.fillStyle = sand ? '#5a3c22' : '#3e3630'; ctx.fillRect(-2, -b.r + 3, 4, 15); ctx.fillRect(-2, 0, 12, 4); ctx.fillRect(-15, 6, 9, 4);
+  ctx.fillStyle = '#55704a'; ctx.fillRect(6, 8, 7, 6);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(Math.round(x - 16), Math.round(y + b.r - 2), 32, 3);
+}
+function drawJar(o, cam) {
+  const x = o.x - cam, y = o.y0;
+  px(x + 12, y, 16, 6, '#9c5a34'); px(x + 8, y + 6, 24, 4, '#b86e40'); px(x + 4, y + 10, 32, 24, '#b86e40');
+  px(x + 8, y + 34, 24, 6, '#9c5a34'); px(x + 8, y + 14, 6, 14, '#d48a58'); px(x + 4, y + 22, 32, 3, '#7a4426'); px(x + 28, y + 10, 8, 24, '#9c5a34');
+}
+function drawCrate(o, cam) {
+  const x = o.x - 4 - cam;
+  for (const yy of [o.top, o.top + 44]) {
+    px(x, yy, 44, 44, '#8a5a30'); px(x, yy, 44, 4, '#b07a44'); px(x, yy + 40, 44, 4, '#5e3c1e');
+    px(x, yy, 4, 44, '#5e3c1e'); px(x + 40, yy, 4, 44, '#5e3c1e');
+    for (let i = 0; i < 9; i++) px(x + 4 + i * 4, yy + 4 + i * 4, 6, 4, '#a06c38');
+  }
+}
+function drawAwningBack(o, cam) {
+  // 布篷後面的店面（不會撞到）
+  const x = o.x - 6 - cam, g = o.g;
+  if (x < -360 || x > W + 60) return;
+  if (ready(PROP.stall)) {   // 市集攤位的圖：攤位的布篷剛好在低垂布篷的上方，看起來像布篷往下垂
+    ctx.drawImage(PROP.stall, Math.round(x + 6 - 120), g - PROP.stall.height + 3);
+    return;
+  }
+  px(x - 6, g - 290, 204, 290, '#4a3d5a'); px(x - 6, g - 290, 204, 10, '#5d4f70');
+  px(x + 30, g - 240, 34, 40, '#ffcf7a'); px(x + 130, g - 240, 34, 40, '#ffcf7a');
+  px(x + 45, g - 240, 4, 40, '#4a3d5a'); px(x + 145, g - 240, 4, 40, '#4a3d5a');
+  px(x + 20, g - 40, 150, 40, '#3a2f48');                          // 攤位桌子
+  px(x + 30, g - 52, 20, 12, '#e5484d'); px(x + 60, g - 50, 22, 10, '#d9a05a'); px(x + 120, g - 52, 18, 12, '#7fa04a');
+}
+function drawAwning(o, cam) {
+  // 低掛的條紋布篷：碰撞框是 y0~y1（離地 46~100px）
+  const x = o.x - cam, y = o.y0;
+  // 顏色配合市集攤位的圖：陶紅與米白條紋、波浪邊、兩端用繩子綁在木桿上
+  const red = '#c45a36', cream = '#f2dfb6';
+  for (let i = 0; i < 9; i++) { px(x + i * 20, y, 20, 40, i % 2 ? cream : red); px(x + i * 20, y + 36, 20, 4, i % 2 ? '#d9c398' : '#9e4428'); }
+  for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? cream : red; ctx.beginPath(); ctx.arc(x + i * 20 + 10, y + 40, 10, 0, Math.PI); ctx.fill(); }
+  px(x - 6, y - 8, 192, 8, '#8a5a2a'); px(x - 6, y - 8, 192, 2, '#b07a44');
+  px(x - 2, y - 10, 10, 14, '#d9b26a'); px(x + 172, y - 10, 10, 14, '#d9b26a');   // 繩結
+}
+function drawBarrel(b, cam) {
+  const x = b.x - cam, y = b.y;
+  ctx.fillStyle = '#7a4e28'; ctx.beginPath(); ctx.arc(x, y, b.r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#9a6436'; ctx.beginPath(); ctx.arc(x, y, b.r - 6, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(b.rot);
+  ctx.fillStyle = '#5e3c1e'; ctx.fillRect(-2, -b.r + 6, 4, 2 * b.r - 12); ctx.fillRect(-b.r + 6, -2, 2 * b.r - 12, 4);
+  ctx.restore();
+  ctx.strokeStyle = '#3e3e46'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, b.r - 2, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(Math.round(x - 16), Math.round(y + b.r - 2), 32, 3);
+}
+function drawPad(pd, cam) {
+  // 彈跳草堆：剛彈過會壓扁一下；平常輪流閃著小星光，提示「可以踩」
+  const x = pd.x - cam, g = gyAt(pd.x + pd.w / 2), sq = Math.max(0, 1 - (t - pd.t) * 5), h = Math.round(22 - 10 * sq);
+  if (x < -100 || x > W + 20) return;
+  const im = sq > .25 ? PROP.pad_squash : (Math.floor(t * 2.5) % 2 ? PROP.pad_spark : PROP.pad_a);
+  if (ready(im)) { ctx.drawImage(im, Math.round(x + pd.w / 2 - im.width / 2), Math.round(g + 3 - im.height)); return; }
+  px(x + 4, g - h, pd.w - 8, h, '#d9b24a'); px(x + 12, g - h - 6, pd.w - 24, 6, '#e8c860');
+  for (let i = 0; i < 6; i++) px(x + 10 + i * 13, g - h + 4 + (i % 2) * 6, 2, 8, '#b8902e');
+}
+function drawRoofHouse(pl, cam) {
+  // 屋頂是平台；下面的房子是背景，不會撞到
+  const x = pl.x - cam, g = gyAt(pl.x + pl.w / 2);
+  if (x > W + 20 || x + pl.w < -20) return;
+  // 用建築素材：挑最能填滿屋頂寬高的那張，主要屋頂對齊平台；不夠寬的兩側補同色的牆，不夠高的下面補石砌地基
+  const H = g - pl.y;
+  let best = null, bs = -1;
+  for (const [i, h] of HOUSES.entries()) {
+    if (!ready(h.img)) continue;
+    const iw = h.img.width, ih = h.img.height * (1 - h.roof), sc = Math.min(pl.w / iw, H / ih);
+    const cover = (iw * sc) * (ih * sc) / (pl.w * H) - ((i + Math.round(pl.x / T)) % HOUSES.length) * .001;   // 同分時換不同房子
+    if (cover > bs) { bs = cover; best = { h, sc }; }
+  }
+  if (best) {
+    const { h, sc } = best, dw = Math.round(h.img.width * sc), dh = Math.round(h.img.height * sc), ix = Math.round(x + pl.w / 2 - dw / 2), iy = Math.round(pl.y - h.img.height * h.roof * sc);
+    const bot = iy + dh - 4;
+    if (dw < pl.w - 4) {   // 兩側的牆
+      px(x + 4, pl.y + 10, pl.w - 8, g - pl.y - 10, '#e9ae78');
+      for (let by = pl.y + 28, r = 0; by < g - 8; by += 22, r++) for (let bx = (r % 2) * 22 + 8; bx < pl.w - 16; bx += 44) px(x + bx, by, 18, 3, '#cf8f5a');
+      px(x, pl.y, pl.w, 8, '#ffd09a'); px(x, pl.y + 8, pl.w, 6, '#b8784a');
+    }
+    if (bot < g) { px(ix + 6, bot, dw - 12, g - bot, '#b88a5a'); for (let by = bot + 6; by < g; by += 16) px(ix + 6, by, dw - 12, 2, '#8e6640'); }   // 地基
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(h.img, ix, iy, dw, dh);
+    ctx.imageSmoothingEnabled = false;
+    return;
+  }
+  // 配合背景圖的砂岩房子
+  px(x + 4, pl.y + 18, pl.w - 8, g - pl.y - 18, '#c28d52');
+  for (let by = pl.y + 30, r = 0; by < g - 8; by += 22, r++) for (let bx = (r % 2) * 30 + 10; bx < pl.w - 20; bx += 60) px(x + bx, by, 26, 3, '#a8743e');   // 石塊接縫
+  for (let wx = 24; wx < pl.w - 30; wx += 64) for (let wy = pl.y + 40; wy < g - 70; wy += 70) {
+    px(x + wx - 3, wy - 3, 28, 32, '#8e5e30'); px(x + wx, wy, 22, 26, (wx + wy) % 3 ? '#ffcf7a' : '#4a2e22'); px(x + wx - 4, wy + 26, 30, 5, '#e0b47a');
+  }
+  px(x + pl.w / 2 - 22, g - 64, 44, 64, '#8e5e30'); px(x + pl.w / 2 - 18, g - 60, 36, 60, '#6b4426'); px(x + pl.w / 2 - 1, g - 60, 2, 60, '#4e301a');
+  px(x, pl.y, pl.w, 10, '#ecc68e'); px(x, pl.y + 10, pl.w, 8, '#a8743e');
+}
+function drawInn(dx, cam) {
+  const x = dx * T - cam, g = gyAt(dx * T);
+  if (x < -400 || x > W + 50) return;
+  if (ready(PROP.inn)) {   // 客店：兩層樓、有陽台的房子
+    ctx.drawImage(PROP.inn, Math.round(x), g - PROP.inn.height + 4);
+    px(x + 90, g - 300, 120, 34, '#5a3d24'); px(x + 94, g - 296, 112, 26, '#7a5534');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 22px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#ffd56b'; ctx.fillText('客店', x + 150, g - 283);
+    px(x + 156, g - 132, 60, 26, '#c0392b'); px(x + 156, g - 132, 60, 3, '#e0594a');
+    ctx.font = '700 16px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('客滿', x + 186, g - 118);
+    return;
+  }
+  px(x, g - 250, 300, 250, '#b8834c'); px(x, g - 250, 300, 12, '#e6bf86'); px(x, g - 130, 300, 8, '#8e5f32');
+  for (let i = 0; i < 4; i++) { px(x + 22 + i * 70, g - 220, 32, 38, '#ffcf7a'); px(x + 36 + i * 70, g - 220, 4, 38, '#b8834c'); }
+  px(x + 30, g - 100, 32, 36, '#ffcf7a'); px(x + 238, g - 100, 32, 36, '#ffcf7a');
+  px(x + 120, g - 104, 60, 104, '#3e2a1a'); px(x + 126, g - 98, 48, 98, '#4e3522');
+  px(x + 80, g - 172, 140, 36, '#5a3d24'); px(x + 98, g - 184, 4, 12, '#3e2a1a'); px(x + 198, g - 184, 4, 12, '#3e2a1a');
+  px(x + 126, g - 80, 48, 24, '#c0392b');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 24px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#ffd56b'; ctx.fillText('客店', x + 150, g - 153);
+  ctx.font = '700 16px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('客滿', x + 150, g - 67);
+  ctx.textAlign = 'left';
+}
+function drawPlat(pl, cam) {
+  if (LV.theme === 'town') return;                  // 城鎮的平台畫成屋頂（見 drawRoofHouse）
+  const x = pl.x - cam;
+  px(x, pl.y, pl.w, 24, '#8d8a92'); px(x, pl.y, pl.w, 6, '#b5b1b9'); px(x, pl.y + 18, pl.w, 6, '#55525a');
+  for (let i = 0; i < pl.w; i += T) px(x + i, pl.y + 6, 3, 12, '#6b6870');
+}
+function starPath(cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r;
+    ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+}
+function drawStar(s, cam) {
+  const x = s.x - cam, y = s.y + Math.sin(t * 3 + s.id) * 3;
+  if (ready(starImg)) { const f = Math.floor(t * 8 + s.id) % 4; ctx.drawImage(starImg, f * 48, 0, 48, 48, Math.round(x - 24), Math.round(y - 24), 48, 48); return; }
+  ctx.fillStyle = '#ffd56b'; starPath(x, y, 18); ctx.fill();
+}
+function drawBread(b, cam) {
+  if (ready(itemsImg)) { ctx.drawImage(itemsImg, ITEM.bread * 48, 0, 48, 48, Math.round(b.x - cam - 24), Math.round(b.y - 24), 48, 48); return; }
+  const x = b.x - cam - 18, y = b.y - 12;
+  px(x + 4, y, 28, 4, '#d9a05a'); px(x, y + 4, 36, 18, '#b87a3d'); px(x + 4, y + 4, 28, 6, '#d9a05a');
+}
+function drawCheckpoint(c, cam) {
+  // 檢查點燈座：走過去燈就亮起來
+  const x = c * T - cam + 20, lit = (cp ?? 0) >= c, g = gyAt(c * T + 24), im = lit ? PROP.lamp_on : PROP.lamp_off;
+  if (x < -120 || x > W + 120) return;
+  if (lit) { const rg = ctx.createRadialGradient(x + 4, g - 98, 2, x + 4, g - 98, 70);
+    rg.addColorStop(0, 'rgba(255,200,90,.5)'); rg.addColorStop(1, 'rgba(255,200,90,0)'); ctx.fillStyle = rg; ctx.fillRect(x - 70, g - 168, 150, 140); }
+  if (ready(im)) { propShadow(x + 4, g, 40); ctx.drawImage(im, Math.round(x + 4 - im.width / 2), Math.round(g + 3 - im.height)); return; }
+  px(x, g - 84, 8, 84, '#6b4a2a'); px(x - 8, g - 84, 24, 4, '#6b4a2a');
+  px(x - 6, g - 106, 20, 22, lit ? '#ffcf5a' : '#4a4a5a'); px(x - 6, g - 110, 20, 4, '#3a2a1a');
+  if (lit) px(x - 1, g - 100, 10, 10, '#fff4c0');
+}
+function glow(cx, cy, r, c, a) {
+  const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, r);
+  rg.addColorStop(0, `rgba(${c},${a})`); rg.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = rg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+}
+function goalSparks(x, g, w, h) {                     // 終點周圍慢慢往上飄的金色光點
+  for (let i = 0; i < 12; i++) {
+    const k = (t * .22 + i * .381) % 1, sx = x + ((i * 97) % w) + Math.sin(t * 1.3 + i * 2) * 8, sz = i % 3 ? 3 : 5;
+    ctx.globalAlpha = Math.sin(k * Math.PI) * .85; px(sx, g - 12 - k * h, sz, sz, i % 2 ? '#ffe6a0' : '#ffc95a');
+  }
+  ctx.globalAlpha = 1;
+}
+function drawGoalArt(x, g) {                          // 第 1～3 關終點的圖；圖還沒載入時回傳 false，改畫暫代圖
+  const fl = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 23) * .03;   // 火光輕輕晃動
+  if (LV.theme === 'wild') {
+    // 牧羊人的營地：帳篷、營火、守夜的同伴和小羊
+    if (!ready(PROP.goal_camp) || !ready(PROP.goal_fire)) return false;
+    glow(x + 295, g - 70, 210, '255,180,90', .32);
+    ctx.drawImage(PROP.goal_camp, Math.round(x + 130), g - 189);
+    glow(x + 72, g - 34, 150 * fl, '255,150,60', .5);
+    if (ready(npcShepImg)) { propShadow(x + 146, g, 44); ctx.save(); ctx.translate(Math.round(x + 194), g - 93); ctx.scale(-1, 1); ctx.drawImage(npcShepImg, 0, 0, 96, 96, 0, 0, 96, 96); ctx.restore(); }
+    propShadow(x + 72, g, 76); ctx.drawImage(PROP.goal_fire, (Math.floor(t * 9) % 4) * 80, 0, 80, 84, Math.round(x + 32), g - 80, 80, 84);
+    goalSparks(x + 10, g, 420, 190);
+    return true;
+  }
+  if (LV.theme === 'hill') {
+    if (!ready(PROP.goal_sign)) return false;
+    glow(x + 110, g - 120, 190, '255,205,120', .4);
+    propShadow(x + 94, g, 100); ctx.drawImage(PROP.goal_sign, Math.round(x + 14), g - 219);
+    glow(x + 144, g - 80, 80 * fl, '255,180,80', .5);
+    ctx.font = '700 36px "Noto Sans TC", sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,226,170,.75)'; ctx.fillText('伯利恆', x + 103, g - 157); ctx.fillStyle = '#3a1f0c'; ctx.fillText('伯利恆', x + 102, g - 159);
+    ctx.textAlign = 'left';
+    goalSparks(x, g, 230, 230);
+    return true;
+  }
+  if (LV.theme === 'town') {
+    // 城邊的石拱門：門外的山谷裡，馬棚透出溫暖的光（下一關：馬槽）
+    if (!ready(PROP.goal_gate)) return false;
+    const gx = x - 78, cx = gx + 176;                 // 走到終點時，剛好站在門口
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, g - 112, 83, Math.PI, 0); ctx.lineTo(cx + 83, g); ctx.lineTo(cx - 83, g); ctx.closePath(); ctx.clip();
+    const sk = ctx.createLinearGradient(0, g - 200, 0, g); sk.addColorStop(0, '#141b45'); sk.addColorStop(.7, '#3a3568'); sk.addColorStop(1, '#6a4a5c'); ctx.fillStyle = sk; ctx.fillRect(cx - 90, g - 200, 180, 200);
+    for (let i = 0; i < 14; i++) px(cx - 78 + (i * 53) % 156, g - 188 + (i * 37) % 90, 2, 2, i % 3 ? '#c9c4e6' : '#ffe6a0');
+    ctx.fillStyle = '#2c2a52'; ctx.beginPath(); ctx.ellipse(cx - 50, g - 20, 90, 52, 0, 0, Math.PI * 2); ctx.ellipse(cx + 60, g - 20, 90, 40, 0, 0, Math.PI * 2); ctx.fill();
+    const bm = ctx.createLinearGradient(0, g - 200, 0, g - 20); bm.addColorStop(0, 'rgba(255,240,190,.05)'); bm.addColorStop(1, 'rgba(255,240,190,.4)');
+    ctx.fillStyle = bm; ctx.beginPath(); ctx.moveTo(cx + 12, g - 200); ctx.lineTo(cx + 22, g - 200); ctx.lineTo(cx + 62, g - 20); ctx.lineTo(cx - 26, g - 20); ctx.fill();
+    px(cx - 90, g - 24, 180, 24, '#6b5236'); px(cx - 90, g - 24, 180, 3, '#8a6d48');
+    ctx.fillStyle = '#c79a5c'; ctx.beginPath(); ctx.moveTo(cx + 8, g - 23); ctx.lineTo(cx + 30, g - 23); ctx.lineTo(cx + 46, g); ctx.lineTo(cx - 60, g); ctx.fill();
+    glow(cx + 18, g - 60, 90 * fl, '255,200,110', .6);
+    if (ready(PROP.stable)) ctx.drawImage(PROP.stable, cx - 39, g - 111, 115, 94);
+    glow(cx + 18, g - 40, 46, '255,240,190', .55);
+    ctx.restore();
+    ctx.drawImage(PROP.goal_gate, Math.round(gx), g - 286);
+    for (const lx of [cx - 114, cx + 112]) glow(lx, g - 82, 70 * fl, '255,180,80', .45);
+    goalSparks(cx - 78, g, 156, 170);
+    return true;
+  }
+  return false;
+}
+function drawGoal(cam) {
+  const x = LV.goal * T - cam, g = gyAt(LV.goal * T);
+  if (x > W + 260 || x < -700) return;
+  if (drawGoalArt(x, g)) return;
+  if (LV.theme === 'hill') {
+    // 山頂路牌：指向伯利恆
+    const rg = ctx.createRadialGradient(x + 60, g - 110, 4, x + 60, g - 110, 140);
+    rg.addColorStop(0, 'rgba(255,200,110,.35)'); rg.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = rg; ctx.fillRect(x - 80, g - 250, 280, 250);
+    px(x + 50, g - 130, 12, 130, '#5a3d24'); px(x + 54, g - 130, 4, 130, '#7a5534');
+    ctx.fillStyle = '#9a6b3e'; ctx.beginPath();
+    ctx.moveTo(x - 4, g - 150); ctx.lineTo(x + 116, g - 150); ctx.lineTo(x + 140, g - 128); ctx.lineTo(x + 116, g - 106); ctx.lineTo(x - 4, g - 106); ctx.closePath(); ctx.fill();
+    px(x - 4, g - 150, 120, 4, '#c08a52'); px(x - 4, g - 110, 120, 4, '#6e4a2a');
+    ctx.font = '700 24px "Noto Sans TC", sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#2a1c05'; ctx.fillText('伯利恆', x + 12, g - 127);
+    return;
+  }
+  if (LV.theme === 'manger') {
+    // 馬棚：岩洞前搭著木棚，馬槽裡有包著布的嬰孩，馬利亞跪在旁邊、約瑟站著
+    const gx = x + 40;
+    const beam = ctx.createLinearGradient(0, 0, 0, g);
+    beam.addColorStop(0, 'rgba(255,240,190,0)'); beam.addColorStop(1, 'rgba(255,240,190,.22)');
+    ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(gx + 190, -200); ctx.lineTo(gx + 230, -200); ctx.lineTo(gx + 300, g); ctx.lineTo(gx + 120, g); ctx.fill();
+    glow(gx + 210, g - 130, 380, '255,205,130', .3);   // 馬棚四周柔和的光
+    const rg = ctx.createRadialGradient(gx + 210, g - 50, 6, gx + 210, g - 50, 220);
+    rg.addColorStop(0, 'rgba(255,200,110,.7)'); rg.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = rg; ctx.fillRect(gx - 20, g - 280, 460, 280);
+    if (ready(PROP.stable)) ctx.drawImage(PROP.stable, Math.round(gx + 1), g - PROP.stable.height + 6);   // 馬棚的圖（茅草屋頂、木架、乾草）
+    else {
+      px(gx + 30, g - 190, 10, 190, '#5a3d24'); px(gx + 380, g - 190, 10, 190, '#5a3d24');
+      ctx.fillStyle = '#8a6a3e'; ctx.beginPath(); ctx.moveTo(gx + 10, g - 180); ctx.lineTo(gx + 210, g - 240); ctx.lineTo(gx + 410, g - 180); ctx.lineTo(gx + 410, g - 166); ctx.lineTo(gx + 10, g - 166); ctx.fill();
+      for (let i = 0; i < 20; i++) px(gx + 14 + i * 20, g - 168, 3, 10, '#6e5230');
+      px(gx + 60, g - 14, 300, 14, '#d9b24a');
+    }
+    const hg = ctx.createRadialGradient(gx + 211, g - 40, 2, gx + 211, g - 40, 60);
+    hg.addColorStop(0, 'rgba(255,250,220,.85)'); hg.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = hg; ctx.fillRect(gx + 150, g - 100, 122, 100);
+    if (ready(holyImg) && ready(mangerImg)) {
+      // 馬槽與嬰孩（64×64）、馬利亞（第 0 幀）、約瑟（第 1 幀），腳底對齊地面
+      ctx.drawImage(mangerImg, Math.round(gx + 171), g - 78);
+      ctx.drawImage(holyImg, 0, 0, 96, 96, Math.round(gx + 84), g - 94, 96, 96);
+      ctx.drawImage(holyImg, 96, 0, 96, 96, Math.round(gx + 256), g - 94, 96, 96);
+    } else {
+      // 馬槽與嬰孩（圖片還沒載入時的暫代圖）
+      px(gx + 166, g - 54, 92, 8, '#7a5534'); px(gx + 172, g - 46, 80, 22, '#8a6040'); px(gx + 176, g - 24, 8, 24, '#5a3d24'); px(gx + 240, g - 24, 8, 24, '#5a3d24');
+      px(gx + 170, g - 60, 84, 8, '#e8c860');
+      const hg = ctx.createRadialGradient(gx + 211, g - 64, 2, gx + 211, g - 64, 46);
+      hg.addColorStop(0, 'rgba(255,250,220,.9)'); hg.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = hg; ctx.fillRect(gx + 160, g - 112, 104, 96);
+      ctx.fillStyle = '#f3ecd9'; ctx.beginPath(); ctx.ellipse(gx + 211, g - 66, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      px(gx + 222, g - 72, 10, 10, '#e8bf96'); px(gx + 196, g - 70, 20, 2, '#d8cfbf'); px(gx + 200, g - 64, 18, 2, '#d8cfbf');
+      // 馬利亞（跪著）
+      px(gx + 112, g - 64, 40, 64, '#3d5a9e'); px(gx + 106, g - 20, 52, 20, '#34508c');
+      px(gx + 118, g - 92, 30, 32, '#e8e4f0'); px(gx + 124, g - 84, 20, 18, '#e0b48a'); px(gx + 140, g - 62, 22, 8, '#e0b48a');
+      // 約瑟（站著，拿著杖）
+      px(gx + 286, g - 118, 38, 118, '#7a5a3a'); px(gx + 282, g - 118, 46, 10, '#6a4c30');
+      px(gx + 292, g - 142, 26, 26, '#e0b48a'); px(gx + 288, g - 146, 34, 10, '#c9a46a'); px(gx + 294, g - 122, 22, 8, '#5a4030');
+      px(gx + 334, g - 156, 6, 156, '#5a3d24'); px(gx + 324, g - 92, 12, 8, '#e0b48a');
+    }
+    // 驢子：參考圖沒有，等有美術素材再加
+    goalSparks(gx, g, 420, 300);
+    return;
+  }
+  if (LV.theme === 'town') {
+    // 城邊的馬棚洞口：透出溫暖的光（下一關：馬槽）
+    const rg = ctx.createRadialGradient(x + 110, g - 60, 4, x + 110, g - 60, 200);
+    rg.addColorStop(0, 'rgba(255,190,100,.45)'); rg.addColorStop(1, 'rgba(255,190,100,0)'); ctx.fillStyle = rg; ctx.fillRect(x - 100, g - 260, 420, 260);
+    ctx.fillStyle = '#3a3046'; ctx.beginPath(); ctx.ellipse(x + 120, g, 190, 170, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#4a3e58'; ctx.beginPath(); ctx.ellipse(x + 80, g - 20, 120, 120, 0, Math.PI, 1.6 * Math.PI); ctx.fill();
+    ctx.fillStyle = '#ffcf7a'; ctx.beginPath(); ctx.ellipse(x + 110, g, 66, 90, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#ffe6a8'; ctx.beginPath(); ctx.ellipse(x + 110, g, 40, 60, 0, Math.PI, 0); ctx.fill();
+    px(x + 80, g - 16, 60, 16, '#d9b24a');
+    for (let i = 0; i < 5; i++) px(x - 60 + i * 22, g - 44, 6, 44, '#6b4a2a');
+    px(x - 64, g - 38, 100, 5, '#8a5a30'); px(x - 64, g - 20, 100, 5, '#8a5a30');
+    return;
+  }
+  ctx.fillStyle = '#d8c8a8'; ctx.beginPath(); ctx.moveTo(x + 40, g); ctx.lineTo(x + 120, g - 120); ctx.lineTo(x + 200, g); ctx.fill();
+  ctx.fillStyle = '#7a5a3a'; ctx.beginPath(); ctx.moveTo(x + 100, g); ctx.lineTo(x + 120, g - 60); ctx.lineTo(x + 140, g); ctx.fill();
+  const f = Math.sin(t * 14) > 0 ? 4 : 0;
+  const rg = ctx.createRadialGradient(x - 20, g - 20, 2, x - 20, g - 20, 90);
+  rg.addColorStop(0, 'rgba(255,160,60,.55)'); rg.addColorStop(1, 'rgba(255,160,60,0)'); ctx.fillStyle = rg; ctx.fillRect(x - 110, g - 110, 180, 110);
+  px(x - 40, g - 8, 40, 8, '#5a3a22');
+  px(x - 32, g - 30 - f, 24, 22 + f, '#ff8a2a'); px(x - 26, g - 40 + f, 12, 14, '#ffd56b');
+}
+function drawPlayer(cam) {
+  for (const f of puffs) { ctx.globalAlpha = f.life / .35; px(f.x - cam - 4, f.y - 4, 8, 8, f.c || '#f3ecd9'); }
+  ctx.globalAlpha = 1;
+  const x = p.x - cam, blink = p.inv > 0 && Math.floor(t * 12) % 2;
+  if (blink) ctx.globalAlpha = .35;
+  if (p.fx.wing > 0 && !p.sliding && ready(wingImg) && (p.fx.wing > 2 || Math.floor(t * 8) % 2)) {   // 背上的翅膀（最後 2 秒閃爍）
+    const sz = p.glide ? 64 : p.ground ? 38 : 50, flap = p.glide ? Math.sin(t * 10) * .15 : 0;
+    ctx.save(); ctx.translate(Math.round(x - 6), Math.round(p.y - 50)); ctx.rotate(-.15 + flap);
+    ctx.drawImage(wingImg, -sz + 8, -sz * .75, sz, sz); ctx.restore();
+  }
+  if (p.sliding && ready(slideImg)) {
+    const f = p.slideT < .1 ? 0 : 1 + Math.floor(p.slideT * SLIDE.fps) % 2;
+    ctx.drawImage(slideImg, f * SLIDE.cell, 0, SLIDE.cell, SLIDE.cell, Math.round(x - SLIDE.cell / 2), Math.round(p.y - SLIDE.base), SLIDE.cell, SLIDE.cell);
+  } else {
+    let f = Math.floor(animT * RUN.fps) % RUN.frames;
+    if (!p.ground) f = p.vy < 0 ? 2 : 6;               // 暫代：跳躍／落下用跑步其中一幀
+    if (ready(img)) ctx.drawImage(img, f * RUN.cell, 0, RUN.cell, RUN.cell, Math.round(x - RUN.cell / 2), Math.round(p.y - RUN.base), RUN.cell, RUN.cell);
+    else px(x - 20, p.y - 76, 40, 76, '#c9a46a');
+  }
+  ctx.globalAlpha = 1;
+  if (showBox) {
+    const hb = p.sliding ? HB_SLIDE : HB;
+    ctx.lineWidth = 2; ctx.strokeStyle = '#5cff8a'; ctx.strokeRect(x - hb.w / 2, p.y - hb.h, hb.w, hb.h);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.strokeRect(x - RUN.cell / 2, p.y - RUN.base, RUN.cell, RUN.cell);
+  }
+}
+function heart(x, y, full) {
+  const rows = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'X') px(x + i * 5, y + j * 5, 5, 5, full ? '#e5484d' : '#3a3550'); }));
+  if (full) px(x + 5, y + 5, 5, 5, '#ff9a9a');
+}
+function drawBranchTree(o, cam) {
+  // 樹幹畫在背景（不會撞到），讓樹枝有支撐
+  const x = o.x - 6 - cam, g = o.g;
+  if (x < -260 || x > W + 60) return;
+  if (propOK('tree')) { ctx.drawImage(PROP.tree, Math.round(x - 15 - 163), g - PROP.tree.height + 4); return; }   // 樹的圖：樹幹在圖寬 47% 的位置
+  const lit = !!BGI[LV.theme];   // 有背景圖時用橄欖樹的顏色
+  px(x - 30, g - 300, 30, 300, lit ? '#6e4222' : '#2a1d14'); px(x - 24, g - 300, 8, 300, lit ? '#93602f' : '#3a2a1c');
+  const blobs = [[-15, -320, 110, 66, 0], [-70, -330, 56, 40, 1], [40, -335, 60, 40, 1], [-30, -365, 64, 34, 1]];
+  for (const [bx, by, rx, ry, hi] of blobs) {
+    ctx.fillStyle = lit ? (hi ? '#8c9636' : '#66702a') : (hi ? '#244230' : '#1c3324');
+    ctx.beginPath(); ctx.ellipse(x + bx, g + by, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawBranch(o, cam) {
+  const x = o.x - 6 - cam;
+  if (ready(branchImg)) ctx.drawImage(branchImg, Math.round(x), o.g - 105);
+  else px(x, o.g - 90, 192, 36, '#8a5a2a');
+}
+function drawItem(it, cam) {
+  const x = it.x - cam, y = it.y + Math.sin(t * 3 + it.id) * 3;
+  const rg = ctx.createRadialGradient(x, y, 2, x, y, 34);
+  rg.addColorStop(0, 'rgba(255,230,160,.45)'); rg.addColorStop(1, 'rgba(255,230,160,0)');
+  ctx.fillStyle = rg; ctx.fillRect(x - 34, y - 34, 68, 68);
+  if (ready(itemsImg)) ctx.drawImage(itemsImg, ITEM[it.kind] * 48, 0, 48, 48, Math.round(x - 24), Math.round(y - 24), 48, 48);
+}
+function drawHUD() {
+  for (let i = 0; i < 3; i++) heart(28 + i * 46, 26, i < hearts);
+  if (ready(starImg)) ctx.drawImage(starImg, 0, 0, 48, 48, 22, 70, 44, 44); else { ctx.fillStyle = '#ffd56b'; starPath(42, 92, 15); ctx.fill(); }
+  ctx.font = '700 28px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#f3ecd9'; ctx.textBaseline = 'middle';
+  ctx.fillText(`${stars.filter(s => s.got).length} / ${stars.length}`, 66, 93);
+  // 生效中的道具：圖示 + 剩餘時間條
+  let ix = 24;
+  for (const k of ['water', 'lamp', 'staff', 'wing', 'rope']) {
+    const on = k === 'rope' ? p.fx.rope : p.fx[k] > 0;
+    if (!on) continue;
+    if (ready(itemsImg)) ctx.drawImage(itemsImg, ITEM[k] * 48, 0, 48, 48, ix, 120, 40, 40);
+    if (k !== 'rope') { px(ix, 164, 40, 5, '#2a3463'); px(ix, 164, 40 * p.fx[k] / FX[k], 5, '#ffd56b'); }
+    ix += 48;
+  }
+  const bx = 440, bw = 400, by = 40;
+  px(bx, by, bw, 6, '#2a3463');
+  px(bx, by, bw * Math.min(1, p.x / (LV.goal * T)), 6, '#c9a46a');
+  for (const c of LV.checkpoints) px(bx + bw * c / LV.goal - 3, by - 6, 6, 18, (cp ?? 0) >= c ? '#ffcf5a' : '#55608f');
+  ctx.fillStyle = '#ffd56b'; starPath(bx + bw + 16, by + 3, 12); ctx.fill();
+  px(bx + bw * Math.min(1, p.x / (LV.goal * T)) - 6, by - 4, 12, 14, '#f3ecd9');
+  ctx.textAlign = 'right'; ctx.font = '700 22px "Noto Sans TC", sans-serif';
+  if (!PHONE) { ctx.fillStyle = '#b9b3c9'; ctx.fillText(`第 ${LV.n} 關`, W - 28, 44);
+  ctx.fillStyle = easy ? '#ffd56b' : '#b9b3c9'; ctx.fillText(easy ? '輕鬆模式' : '一般模式', W - 28, 74); }
+  ctx.textAlign = 'left';
+  if (msg) {
+    ctx.textAlign = 'center'; ctx.font = '700 40px "Noto Sans TC", sans-serif';
+    ctx.lineWidth = 8; ctx.strokeStyle = '#0b1128'; ctx.strokeText(msg, W / 2, 250);
+    ctx.fillStyle = '#ffd56b'; ctx.fillText(msg, W / 2, 250); ctx.textAlign = 'left';
+  }
+}
+function draw() {
+  const cam = Math.round(p.x - PX), cy = Math.round(camY);
+  drawBG(cam, cy);
+  ctx.save(); ctx.translate(0, -cy);                 // 世界座標：鏡頭跟著地面上下
+  for (const s of LV.sheep) drawSheep(s, cam);
+  for (const c of LV.checkpoints) drawCheckpoint(c, cam);
+  for (const o of obstacles) if (o.kind === 'branch') (LV.theme === 'town' ? drawAwningBack : drawBranchTree)(o, cam);
+  for (const [kind, dx] of LV.decor || []) if (kind === 'inn') drawInn(dx, cam);
+  if (LV.theme === 'town') for (const pl of plats) drawRoofHouse(pl, cam);
+  drawGoal(cam);
+  for (const pl of plats) drawPlat(pl, cam);
+  if (p.fx.water > 0 && (p.fx.water > 2 || Math.floor(t * 8) % 2)) {   // 水袋保護罩（最後 2 秒閃爍）
+    const cx = p.x - cam, cyy = p.y - (p.sliding ? 22 : 42);
+    ctx.fillStyle = 'rgba(120,190,255,.18)'; ctx.strokeStyle = 'rgba(160,215,255,.8)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx, cyy, 46, p.sliding ? 34 : 54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  drawPlayer(cam);
+  drawGround(cam);
+  for (const o of obstacles) {
+    if (o.x - cam < -200 || o.x - cam > W + 60) continue;
+    const town = LV.theme === 'town';
+    if (o.kind === 'rock') (town ? drawJar : drawRock)(o, cam); else if (o.kind === 'thorn') drawThorn(o, cam);
+    else if (PROP[o.kind]) drawProp(o, cam);
+    else if (o.kind === 'wall') (town ? drawCrate : drawWall)(o, cam); else (town ? drawAwning : drawBranch)(o, cam);
+    if (showBox) { ctx.strokeStyle = '#ff5c5c'; ctx.lineWidth = 2; ctx.strokeRect(o.x - cam, o.y0, o.w, o.y1 - o.y0); }
+  }
+  for (const pd of pads) drawPad(pd, cam);
+  for (const b of boulders) {
+    if (b.gone || !b.active) continue;
+    if (b.x - b.r - cam > W) {                       // 還在畫面外：右邊先出現「！」提醒
+      if (Math.floor(t * 6) % 2) { px(W - 52, b.y - 30, 36, 44, '#e5484d'); ctx.font = '700 32px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('！', W - 34, b.y - 8); ctx.textAlign = 'left'; }
+      continue;
+    }
+    (LV.theme === 'town' ? drawBarrel : drawBoulder)(b, cam);
+    if (showBox) { ctx.strokeStyle = '#ff5c5c'; ctx.lineWidth = 2; ctx.strokeRect(b.x - b.r + 8 - cam, b.y - b.r + 12, 2 * b.r - 16, 2 * b.r - 12); }
+  }
+  for (const s of stars) if (!s.got) drawStar(s, cam);
+  for (const b of breads) if (!b.got) drawBread(b, cam);
+  for (const it of items) if (!it.got) drawItem(it, cam);
+  if (showBox) { ctx.strokeStyle = '#6ab0ff'; for (const pl of plats) ctx.strokeRect(pl.x - cam, pl.y, pl.w, 2); }
+  ctx.restore();
+  drawHUD();
+}
+
+function wrapText(text, maxW) {
+  // 中文逐字換行；句讀不放在行首
+  const lines = []; let line = '';
+  for (const ch of text) {
+    if (ctx.measureText(line + ch).width > maxW && line && !'，。、；：！？」』）'.includes(ch)) { lines.push(line); line = ch; }
+    else line += ch;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function drawIntro() {
+  const i = Math.max(0, INTRO_START.findIndex(st => st > introT) - 1), lt = introT - INTRO_START[i], sc = INTRO[i];
+  if (i !== introScene) { introScene = i; if (i === 1) SFX.angel(); if (i === 4) SFX.gloria(); }
+  const cam = 6 * T - PX, ax = 820;
+  drawBG(cam, 0);
+  // 榮光：天使出現時整個畫面亮起來
+  const glory = i === 1 ? Math.min(1, lt / 2) : i >= 2 && i <= 4 ? 1 : i === 5 ? Math.max(0, 1 - lt / 2.5) : 0;
+  let ay = 330 + Math.sin(t * 1.6) * 6, aA = 1;   // 天使在天空中間，字幕在上方
+  if (i === 1) ay = -140 + 470 * (1 - (1 - Math.min(1, lt / 2.4)) ** 3);
+  if (i === 5) { ay = 330 - lt * 200; aA = Math.max(0, 1 - lt / 2.5); }   // 天使們回到天上
+  if (glory > 0) {
+    ctx.fillStyle = `rgba(255,236,190,${.16 * glory})`; ctx.fillRect(0, 0, W, H);
+    const rg = ctx.createRadialGradient(ax, ay, 10, ax, ay, 620);
+    rg.addColorStop(0, `rgba(255,245,210,${.75 * glory})`); rg.addColorStop(.4, `rgba(255,225,150,${.3 * glory})`); rg.addColorStop(1, 'rgba(255,225,150,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  }
+  // 地面、羊群、營火、牧羊人
+  for (const wx of [1, 5, 13, 17, 23]) drawSheep(wx, cam, true);   // 開場：用睡覺小羊的圖
+  drawGround(cam);
+  const fx = 600, f = Math.sin(t * 14) > 0 ? 4 : 0;
+  const fg = ctx.createRadialGradient(fx, GY - 20, 2, fx, GY - 20, 110);
+  fg.addColorStop(0, 'rgba(255,160,60,.55)'); fg.addColorStop(1, 'rgba(255,160,60,0)'); ctx.fillStyle = fg; ctx.fillRect(fx - 120, GY - 130, 240, 130);
+  px(fx - 20, GY - 8, 40, 8, '#5a3a22'); px(fx - 12, GY - 30 - f, 24, 22 + f, '#ff8a2a'); px(fx - 6, GY - 40 + f, 12, 14, '#ffd56b');
+  const shake = i === 1 && lt > .8 ? Math.round(Math.sin(t * 40) * 2) : 0;   // 牧羊人很害怕
+  if (ready(shepImg)) {
+    ctx.drawImage(shepImg, 96, 0, 96, 96, 380 + shake, GY - 94, 96, 96);     // 側面，看著天使
+    if (ready(npcShepImg)) ctx.drawImage(npcShepImg, 0, 0, 96, 96, 470 - shake, GY - 94, 96, 96);   // 另一位牧羊人（圖檔資產）
+  }
+  // 一大隊天兵
+  if ((i === 4 || i === 5) && ready(angelImg)) {
+    const hA = i === 4 ? Math.min(1, lt / 1.5) : aA;
+    for (const h of HOST) {
+      const sz = Math.round(128 * h.s), hy = h.y + Math.sin(t * 1.3 + h.ph) * 5 - (i === 5 ? lt * 120 : 0);
+      if (Math.abs(h.x + sz / 2 - ax) < 150) continue;        // 不要擋住主要的天使
+      ctx.globalAlpha = hA * .9; ctx.drawImage(angelImg, Math.round(h.x), Math.round(hy), sz, sz);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (i >= 1 && ready(angelImg)) { ctx.globalAlpha = aA; ctx.drawImage(angelImg, ax - 64, Math.round(ay - 64)); ctx.globalAlpha = 1; }
+  // 經文字幕
+  ctx.font = '700 32px "Noto Sans TC", sans-serif'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  const lines = wrapText(sc.text, 960), bh = lines.length * 46 + (sc.ref ? 58 : 34);
+  ctx.globalAlpha = Math.min(1, lt / .4);
+  ctx.fillStyle = 'rgba(8,12,32,.8)'; ctx.fillRect(140, 28, 1000, bh);
+  ctx.fillStyle = 'rgba(255,213,107,.5)'; ctx.fillRect(140, 28, 1000, 3);
+  ctx.fillStyle = '#f3ecd9'; lines.forEach((ln, k) => ctx.fillText(ln, 160, 46 + k * 46));
+  if (sc.ref) { ctx.font = '400 20px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#ffd56b'; ctx.textAlign = 'right'; ctx.fillText(sc.ref, 1120, 46 + lines.length * 46 + 4); ctx.textAlign = 'left'; }
+  ctx.globalAlpha = 1;
+  // 下方：進度點與操作說明
+  for (let k = 0; k < INTRO.length; k++) px(W / 2 - INTRO.length * 12 + k * 24, 668, 12, 12, k === i ? '#ffd56b' : k < i ? '#c9a46a' : '#55608f');
+  ctx.font = '400 18px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#f3ecd9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('點畫面或按空白鍵：下一段　·　Esc：跳過', W / 2, 700); ctx.textAlign = 'left';
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  if (state === 'play') update(dt); else t += dt;
+  if (state === 'ending' && t - endT > 2.5) setState('end');
+  if (state === 'arrive') { const gy = gyAt(p.x); if (p.y < gy) p.y = Math.min(gy, p.y + 620 * dt); else { p.y = gy; p.ground = true; } if (t - endT > 1) setState('clear'); }   // 跳著抵達也會先落地
+  if (LV.calmFrom && state === 'play') updateMusic();   // 第 4 關最後一段：音量跟著放慢
+  ctx.imageSmoothingEnabled = false;
+  if (state === 'intro') { introT += dt; if (introT >= INTRO_START[INTRO.length]) endIntro(); else drawIntro(); }
+  if (state !== 'intro') draw();
+  requestAnimationFrame(frame);
+}
+showTitle(1);
+window.BP = {
+  get bgm() { return [state, bgmNow && bgmNow.name, bgmNow && +bgmNow.gain.gain.value.toFixed(2), Object.keys(bgmBuf).join(","), actx && actx.state]; },
+  get p() { return p; }, get state() { return state; }, get hearts() { return hearts; }, get teach() { return teach && teach.key; },
+  get LEVEL() { return LV; }, get stars() { return stars; }, get boulders() { return boulders; }, get obstacles() { return obstacles; }, get plats() { return plats; }, get pads() { return pads; },
+  gyAt, pitAt: i => !!pitAt[i], step: update, press, release, load: showTitle, start() { reset(true); setState('play'); }, intro: startIntro, get introT() { return introT; }, set introT(v) { introT = v; }, skipIntro: endIntro,
+};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
