@@ -586,7 +586,7 @@ function updateMusic() {
 
 function mode() { return easy ? MODES.easy : MODES.normal; }
 function reset(full) {
-  if (full) { cp = null; cpSave = { stars: [], breads: [], items: [] }; hinted = {}; }
+  if (full) { snowReset(); cp = null; cpSave = { stars: [], breads: [], items: [] }; hinted = {}; }
   teach = false; puffs = [];
   stars.forEach(s => { s.got = cpSave.stars.includes(s.id); s.x = s.x0; s.y = s.y0; });
   breads.forEach(b => b.got = cpSave.breads.includes(b.id));
@@ -1139,6 +1139,75 @@ function drawGround(cam) {
     if (pitAt[i + 1]) px(x + T - 4, gm, 4, H - gm, cEdge);
   }
 }
+// ---- 互動下雪（純畫面效果：只讀角色和鏡頭的位置，不影響碰撞、跳躍和星星）----
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SNOW_MAX = CALM ? 40 : PHONE ? 110 : 160;
+const snow = { n: SNOW_MAX, t: 0, cam: null, camY: 0, slow: 0, pushed: 0, dent: new Float32Array(1),
+  x: new Float32Array(SNOW_MAX), y: new Float32Array(SNOW_MAX), z: new Float32Array(SNOW_MAX), vx: new Float32Array(SNOW_MAX), vy: new Float32Array(SNOW_MAX) };
+for (let i = 0; i < SNOW_MAX; i++) { snow.x[i] = Math.random() * W; snow.y[i] = Math.random() * GY; snow.z[i] = i % 3 ? .35 + Math.random() * .3 : .8 + Math.random() * .2; }   // z 越大越近
+function snowReset() { snow.t = 0; snow.cam = null; snow.dent = new Float32Array((LV.len + 40) * 6); }
+const snowCap = c => 7 + (c * 7919 % 13 + 13) % 13 / 4;                       // 每 8px 一欄，最厚 7～10px，高低自然不齊
+function snowDepth(c) {
+  if (c < 0 || c >= snow.dent.length || pitAt[Math.floor(c / 6)]) return 0;
+  return Math.max(0, snowCap(c) * Math.min(1, snow.t / 40) - snow.dent[c]);    // 約 40 秒積滿薄薄一層
+}
+function updateSnow(dt, raw) {
+  const S = snow, cam = p.x - PX, cy = camY;
+  // 畫面真的跑不動（低於 25 格）才減少雪花
+  S.slow = raw > .04 && raw < .5 ? S.slow + raw : Math.max(0, S.slow - raw);
+  if (S.slow > 1.5 && S.n > 30) { S.n = Math.max(30, Math.floor(S.n * .7)); S.slow = 0; }
+  if (state === 'pause') return;
+  let dx = S.cam === null ? 0 : cam - S.cam, dy = S.cam === null ? 0 : cy - S.camY;
+  if (Math.abs(dx) > 90) dx = dy = 0;                                         // 重來、換關時鏡頭瞬間移動，不要把雪甩出去
+  S.cam = cam; S.camY = cy;
+  if (state === 'play') {
+    S.t += dt;
+    const c = Math.floor(p.x / 8);
+    if (p.ground && p.y >= gyAt(p.x) - 2) for (let k = -2; k <= (p.sliding ? 4 : 1); k++) if (c + k >= 0 && c + k < S.dent.length) S.dent[c + k] = Math.max(S.dent[c + k], snowCap(c + k) * Math.min(1, S.t / 40) * .75);   // 跑過去踩出一道雪痕
+  }
+  // 會撥開雪花的東西：牧羊人和畫面裡的小羊
+  const hit = [[PX, p.y - cy - (p.sliding ? 22 : 46), p.sliding ? 58 : 72]];
+  for (const w of LV.sheep) { const sx = w * T - cam + 22; if (sx > -60 && sx < W + 60) hit.push([sx, gyAt(w * T + 20) - cy - 28, 50]); }
+  const wind = CALM ? 0 : Math.sin(t * .35) * 22, damp = Math.exp(-2.6 * dt);
+  for (let i = 0; i < S.n; i++) {
+    const z = S.z[i];
+    if (z > .7) for (const [hx, hy, hr] of hit) {
+      const ex = S.x[i] - hx, ey = S.y[i] - hy, d2 = ex * ex + ey * ey;
+      if (d2 < hr * hr) { const d = Math.sqrt(d2) || 1, f = (1 - d / hr) * 2600 * dt; S.vx[i] += ex / d * f; S.vy[i] += (ey / d - .35) * f; S.pushed++; }
+    }
+    S.vx[i] *= damp; S.vy[i] *= damp;
+    S.x[i] += (wind * z + Math.sin(t * 1.4 + i) * 12 + S.vx[i]) * dt - dx * z;  // 跑得越快，雪往後飄得越快；近的比遠的快
+    S.y[i] += (48 + 75 * z + S.vy[i]) * dt - dy * z;
+    if (S.x[i] < -8) S.x[i] += W + 16; else if (S.x[i] > W + 8) S.x[i] -= W + 16;
+    const wx = S.x[i] + cam, c = Math.floor(wx / 8), pit = pitAt[Math.floor(wx / T)];
+    if (S.y[i] > (pit ? H : gyAt(wx) - cy)) {
+      if (z > .7 && !pit && state === 'play' && c >= 0 && c < S.dent.length) S.dent[c] = Math.max(-1.5, S.dent[c] - .8);   // 落地：那一小塊積厚一點
+      S.y[i] = -6 - Math.random() * 40; S.x[i] = Math.random() * W; S.vx[i] = S.vy[i] = 0;
+    }
+  }
+}
+function drawSnowGround(cam) {
+  const a = Math.floor(cam / 8), b = a + W / 8 + 1;
+  let from = a, pg = 0, ph = -1;
+  for (let c = a; c <= b + 1; c++) {                                          // 一樣高的合併成一條再畫，手機比較省
+    const h = c > b ? -1 : Math.round(snowDepth(c) / 2) * 2, g = Math.round(gyAt(c * 8 + 4) / 4) * 4;
+    if (h === ph && g === pg) continue;
+    if (ph > 0) { const x = from * 8 - cam, w = (c - from) * 8, up = Math.ceil(ph / 2); px(x, pg - up, w, ph, '#f1f6ff'); px(x, pg - up + ph, w, 2, '#b9c8e4'); }
+    from = c; pg = g; ph = h;
+  }
+}
+function drawSnow() {                                    // 每一層只填色一次，手機比一片一片畫省很多
+  for (const near of [0, 1]) {
+    ctx.beginPath();
+    for (let i = 0; i < snow.n; i++) if ((snow.z[i] > .7) === !!near) {
+      const x = snow.x[i] | 0, y = snow.y[i] | 0;
+      if (!near) ctx.rect(x, y, 4, 4);
+      else if (i % 2) { ctx.rect(x - 3, y, 9, 3); ctx.rect(x, y - 3, 3, 9); }   // 十字小雪花
+      else ctx.rect(x, y, 6, 6);
+    }
+    ctx.fillStyle = near ? 'rgba(255,255,255,.88)' : 'rgba(214,226,250,.5)'; ctx.fill();
+  }
+}
 function drawSheep(wx, cam, useImg) {
   const x = wx * T - cam, y = gyAt(wx * T + 20), bob = Math.sin(t * 3 + wx) > .7 ? -2 : 0;
   if (ready(breathImg)) {   // 呼吸小羊（4 幀，每隻的節奏錯開），單數位置左右翻轉
@@ -1580,6 +1649,7 @@ function draw() {
   }
   drawPlayer(cam);
   drawGround(cam);
+  drawSnowGround(cam);
   for (const o of obstacles) {
     if (o.x - cam < -200 || o.x - cam > W + 60) continue;
     const town = LV.theme === 'town';
@@ -1603,6 +1673,7 @@ function draw() {
   for (const it of items) if (!it.got) drawItem(it, cam);
   if (showBox) { ctx.strokeStyle = '#6ab0ff'; for (const pl of plats) ctx.strokeRect(pl.x - cam, pl.y, pl.w, 2); }
   ctx.restore();
+  drawSnow();
   drawHUD();
 }
 
@@ -1672,14 +1743,14 @@ function drawIntro() {
 
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  const raw = (now - last) / 1000, dt = Math.min(1 / 30, raw); last = now;
   if (state === 'play') update(dt); else t += dt;
   if (state === 'ending' && t - endT > 2.5) setState('end');
   if (state === 'arrive') { const gy = gyAt(p.x); if (p.y < gy) p.y = Math.min(gy, p.y + 620 * dt); else { p.y = gy; p.ground = true; } if (t - endT > 1) setState('clear'); }   // 跳著抵達也會先落地
   if (LV.calmFrom && state === 'play') updateMusic();   // 第 4 關最後一段：音量跟著放慢
   ctx.imageSmoothingEnabled = false;
   if (state === 'intro') { introT += dt; if (introT >= INTRO_START[INTRO.length]) endIntro(); else drawIntro(); }
-  if (state !== 'intro') draw();
+  if (state !== 'intro') { updateSnow(dt, raw); draw(); }
   requestAnimationFrame(frame);
 }
 showTitle(1);
@@ -1687,7 +1758,7 @@ window.BP = {
   get bgm() { return [state, bgmNow && bgmNow.name, bgmNow && +bgmNow.gain.gain.value.toFixed(2), Object.keys(bgmBuf).join(","), actx && actx.state]; },
   get p() { return p; }, get state() { return state; }, get hearts() { return hearts; }, get teach() { return teach && teach.key; },
   get LEVEL() { return LV; }, get stars() { return stars; }, get boulders() { return boulders; }, get obstacles() { return obstacles; }, get plats() { return plats; }, get pads() { return pads; },
-  gyAt, pitAt: i => !!pitAt[i], step: update, press, release, load: showTitle, start() { reset(true); setState('play'); }, intro: startIntro, get introT() { return introT; }, set introT(v) { introT = v; }, skipIntro: endIntro,
+  snow, snowDepth, updateSnow, drawSnow, drawSnowGround, gyAt, pitAt: i => !!pitAt[i], step: update, press, release, load: showTitle, start() { reset(true); setState('play'); }, intro: startIntro, get introT() { return introT; }, set introT(v) { introT = v; }, skipIntro: endIntro,
 };
 requestAnimationFrame(frame);
 }
