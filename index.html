@@ -1141,7 +1141,7 @@ function drawGround(cam) {
 }
 // ---- 互動下雪（純畫面效果：只讀角色和鏡頭的位置，不影響碰撞、跳躍和星星）----
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SNOW_MAX = CALM ? 40 : PHONE ? 110 : 160;
+const SNOW_MAX = CALM ? 25 : PHONE ? 55 : 80;
 const snow = { n: SNOW_MAX, t: 0, cam: null, camY: 0, slow: 0, pushed: 0, dent: new Float32Array(1),
   x: new Float32Array(SNOW_MAX), y: new Float32Array(SNOW_MAX), z: new Float32Array(SNOW_MAX), vx: new Float32Array(SNOW_MAX), vy: new Float32Array(SNOW_MAX) };
 for (let i = 0; i < SNOW_MAX; i++) { snow.x[i] = Math.random() * W; snow.y[i] = Math.random() * GY; snow.z[i] = i % 3 ? .35 + Math.random() * .3 : .8 + Math.random() * .2; }   // z 越大越近
@@ -1155,7 +1155,7 @@ function updateSnow(dt, raw) {
   const S = snow, cam = p.x - PX, cy = camY;
   // 畫面真的跑不動（低於 25 格）才減少雪花
   S.slow = raw > .04 && raw < .5 ? S.slow + raw : Math.max(0, S.slow - raw);
-  if (S.slow > 1.5 && S.n > 30) { S.n = Math.max(30, Math.floor(S.n * .7)); S.slow = 0; }
+  if (S.slow > 1.5 && S.n > 20) { S.n = Math.max(20, Math.floor(S.n * .7)); S.slow = 0; }
   if (state === 'pause') return;
   let dx = S.cam === null ? 0 : cam - S.cam, dy = S.cam === null ? 0 : cy - S.camY;
   if (Math.abs(dx) > 90) dx = dy = 0;                                         // 重來、換關時鏡頭瞬間移動，不要把雪甩出去
